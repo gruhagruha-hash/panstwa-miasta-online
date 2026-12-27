@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="pl">
 <head>
@@ -26,32 +25,302 @@ import {getDatabase,ref,set,get,update,onValue,runTransaction,remove} from "http
 const firebaseConfig=window.PM_FIREBASE_CONFIG;const $=id=>document.getElementById(id);
 const categories=["Państwo","Miasto","Imię","Zwierzę","Roślina","Rzecz","Zawód"],letters=[..."ABCDEFGHIJKLMNOPRSTUWYZ"];
 const classIds={"Państwo":["Q6256","Q3624078"],"Miasto":["Q515","Q3957","Q486972"],"Imię":["Q202444"],"Zwierzę":["Q729"],"Roślina":["Q756"],"Zawód":["Q28640"]};
-let app,auth,db,uid,roomId,roomData={},unsubscribe=null,tick=null,submitted=false,validationCache=new Map();
+let app,auth,db,uid,roomId,roomData={},unsubscribe=null,tick=null,submitted=false,validationCache=new Map(),draftTimer=null;
 const show=id=>["setup","lobby","game","review","final"].forEach(x=>$(x).classList.toggle("hidden",x!==id));const msg=t=>$("setupMsg").textContent=t;const cleanNick=s=>s.trim().slice(0,18);const code=()=>Math.random().toString(36).slice(2,8).toUpperCase();
 const norm=s=>String(s??"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l").toLocaleLowerCase("pl-PL");const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const playerList=()=>Object.values(roomData.players||{}),currentRound=()=>roomData.rounds?.[roomData.currentRound]||null;
 async function wikidataCheck(category,answer){
- const key=category+"|"+norm(answer);if(validationCache.has(key))return validationCache.get(key);
+ const key=category+"|"+norm(answer);
+ if(validationCache.has(key))return validationCache.get(key);
  if(category==="Rzecz")return "review";
- const ids=classIds[category];if(!ids)return "review";
+
+ const ids=classIds[category];
+ if(!ids)return "review";
+
  const label=String(answer).trim().replace(/\\/g,"\\\\").replace(/"/g,'\\"');
  const values=ids.map(id=>`{ ?item wdt:P31/wdt:P279* wd:${id} }`).join(" UNION ");
- const query=`ASK { ?item rdfs:label ?label . FILTER(LANG(?label)="pl" || LANG(?label)="en") FILTER(LCASE(STR(?label))=LCASE("${label}")) ${values} }`;
- try{const url="https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(query);const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),6500);const response=await fetch(url,{headers:{Accept:"application/sparql-results+json"},signal:controller.signal});clearTimeout(timeout);if(!response.ok)throw Error("Wikidata niedostępna");const data=await response.json();const result=data.boolean?"valid":"review";validationCache.set(key,result);return result;}catch(e){return "review";}
+
+ const query=`
+ PREFIX wd: <http://www.wikidata.org/entity/>
+ PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+ ASK {
+   ?item rdfs:label ?label .
+   FILTER(LANG(?label)="pl" || LANG(?label)="en")
+   FILTER(LCASE(STR(?label))=LCASE("${label}"))
+   ${values}
+ }`;
+
+ try{
+   const url="https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(query);
+   const controller=new AbortController();
+   const timeout=setTimeout(()=>controller.abort(),6500);
+   const response=await fetch(url,{
+     headers:{Accept:"application/sparql-results+json"},
+     signal:controller.signal
+   });
+   clearTimeout(timeout);
+
+   if(!response.ok)throw Error("Wikidata niedostępna");
+
+   const data=await response.json();
+   const result=data.boolean?"valid":"review";
+   validationCache.set(key,result);
+   return result;
+ }catch(e){
+   return "review";
+ }
 }
 function accepted(round,pid,cat,a){if(a?.status==="valid")return true;if(a?.status!=="review")return false;const votes=round?.votes?.[pid]?.[cat]||{};const yes=Object.values(votes).filter(v=>v===true).length;return yes>=Math.floor(playerList().length/2)+1;}
 function pointsForRound(round){const players=roomData.players||{},subs=round?.submissions||{},totals={};Object.keys(players).forEach(id=>totals[id]=0);for(const cat of categories){const entries=[];Object.entries(subs).forEach(([pid,answers])=>{const a=answers?.[cat];if(accepted(round,pid,cat,a)&&a.text?.trim())entries.push([pid,norm(a.text)]);});const counts={};entries.forEach(([,v])=>counts[v]=(counts[v]||0)+1);entries.forEach(([pid,v])=>totals[pid]=(totals[pid]||0)+(counts[v]>1?5:10));}return totals;}
 function totalScores(){const scores={};Object.keys(roomData.players||{}).forEach(id=>scores[id]=0);Object.values(roomData.rounds||{}).forEach(r=>{const p=pointsForRound(r);Object.entries(p).forEach(([id,n])=>scores[id]=(scores[id]||0)+n);});return scores;}
 function rankingHTML(){const scores=totalScores();return `<table><thead><tr><th>#</th><th>Gracz</th><th>Punkty</th></tr></thead><tbody>${Object.entries(scores).sort((a,b)=>b[1]-a[1]).map(([id,n],i)=>`<tr><td class="ranknum">${i+1}</td><td>${esc(roomData.players[id]?.name||"Gracz")}</td><td class="score">${n}</td></tr>`).join("")}</tbody></table>`;}
-function render(){if(!roomData?.players)return;$("roomTitle").textContent=roomId;$("playerCount").textContent=`${playerList().length}/10 graczy`;$ ("playersList").innerHTML=playerList().map(p=>`<div class="card" style="margin:0;padding:12px">👤 <b>${esc(p.name)}</b> ${p.id===uid?'<span class="pill">Ty</span>':''}</div>`).join("");$("liveRanking").innerHTML=rankingHTML();$("reviewRanking").innerHTML=rankingHTML();$("finalRanking").innerHTML=rankingHTML();const status=roomData.status||"lobby";if(status==="lobby"){show("lobby");$("startBtn").disabled=playerList().length<2;}else if(status==="playing")renderGame();else if(status==="review")renderReview();else if(status==="finished")show("final");}
-function renderGame(){show("game");const r=currentRound();if(!r)return;$("roundBadge").textContent=`RUNDA ${roomData.currentRound+1}/${roomData.settings.rounds}`;$("letter").textContent=r.letter;const mine=r.submissions?.[uid]||{};submitted=!!r.submitted?.[uid];$("answerFields").innerHTML=categories.map(cat=>`<div class="field"><label>${cat}</label><input name="${cat}" maxlength="45" autocomplete="off" ${submitted?"disabled":""} value="${esc(mine[cat]?.text||"")}" placeholder="Na literę ${r.letter}"></div>`).join("");$("submitBtn").disabled=submitted;$("submittedMsg").classList.toggle("hidden",!submitted);$("filledCount").textContent=`${Object.values(mine).filter(x=>x?.text?.trim()).length}/7`;if(tick)clearInterval(tick);tick=setInterval(async()=>{const left=Math.max(0,Math.ceil((r.endsAt-Date.now())/1000));$("timer").textContent=`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;if(left===0){clearInterval(tick);await closeRoundIfNeeded();}},500);}
-async function closeRoundIfNeeded(){const r=currentRound();if(!r||Date.now()<r.endsAt)return;await runTransaction(ref(db,`rooms/${roomId}/status`),v=>v==="playing"?"review":v);}
+function render(){if(!roomData?.players)return;$("roomTitle").textContent=roomId;$("playerCount").textContent=`${playerList().length}/10 graczy`;$ ("playersList").innerHTML=playerList().map(p=>`<div class="card" style="margin:0;padding:12px">👤 <b>${esc(p.name)}</b> ${p.id===uid?'<span class="pill">Ty</span>':''}</div>`).join("");$("liveRanking").innerHTML=rankingHTML();$("reviewRanking").innerHTML=rankingHTML();$("finalRanking").innerHTML=rankingHTML();const status=roomData.status||"lobby";if(status==="lobby"){show("lobby");$("startBtn").disabled=playerList().length<2;}else if(status==="playing"||status==="closing")renderGame();else if(status==="review")renderReview();else if(status==="finished")show("final");}
+function renderGame(){show("game");const r=currentRound();if(!r)return;$("roundBadge").textContent=`RUNDA ${roomData.currentRound+1}/${roomData.settings.rounds}`;$("letter").textContent=r.letter;const mine=r.submissions?.[uid]||r.drafts?.[uid]||{};
+submitted=!!r.submitted?.[uid];
+if($("answerFields").dataset.round!==String(roomData.currentRound)){
+  $("answerFields").innerHTML=categories.map(cat=>`<div class="field"><label>${cat}</label><input name="${cat}" maxlength="45" autocomplete="off" ${submitted?"disabled":""} value="${esc(mine[cat]?.text||"")}" placeholder="Na literę ${r.letter}"></div>`).join("");
+  $("answerFields").dataset.round=String(roomData.currentRound);
+}
+$("answerFields").querySelectorAll("input").forEach(input=>input.disabled=submitted);
+$("submitBtn").disabled=submitted;$("submittedMsg").classList.toggle("hidden",!submitted);$("filledCount").textContent=`${Object.values(mine).filter(x=>x?.text?.trim()).length}/7`;if(tick)clearInterval(tick);tick=setInterval(async()=>{const left=Math.max(0,Math.ceil((r.endsAt-Date.now())/1000));$("timer").textContent=`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;if(left===0){clearInterval(tick);await closeRoundIfNeeded();}},500);}
+async function closeRoundIfNeeded(){
+  const roundNo=roomData.currentRound;
+  const r=currentRound();
+
+  if(!r||Date.now()<r.endsAt)return;
+
+  const statusRef=ref(db,`rooms/${roomId}/status`);
+  const roundRef=ref(db,`rooms/${roomId}/rounds/${roundNo}`);
+
+  const lock=await runTransaction(statusRef,v=>
+    v==="playing"?"closing":undefined
+  );
+
+  if(!lock.committed)return;
+
+  const roomSnap=await get(ref(db,`rooms/${roomId}`));
+  const room=roomSnap.val();
+
+  if(!room||room.currentRound!==roundNo||room.status!=="closing")return;
+
+  const playerIds=Object.keys(room.players||{});
+
+  for(const pid of playerIds){
+    const freshSnap=await get(roundRef);
+    const fresh=freshSnap.val()||{};
+
+    if(fresh.submitted?.[pid])continue;
+
+    if(fresh.submissions?.[pid]){
+      await set(
+        ref(db,`rooms/${roomId}/rounds/${roundNo}/submitted/${pid}`),
+        true
+      );
+      continue;
+    }
+
+    const draft=fresh.drafts?.[pid]||{};
+    const data={};
+
+    categories.forEach(cat=>{
+      data[cat]={
+        text:draft[cat]?.text||"",
+        status:"pending"
+      };
+    });
+
+    await validateSubmission(data,r.letter);
+
+    const check=await get(ref(db,`rooms/${roomId}/status`));
+    if(check.val()!=="closing")return;
+
+    await set(
+      ref(db,`rooms/${roomId}/rounds/${roundNo}/submissions/${pid}`),
+      data
+    );
+
+    await set(
+      ref(db,`rooms/${roomId}/rounds/${roundNo}/submitted/${pid}`),
+      true
+    );
+  }
+
+  const finalRoom=await get(ref(db,`rooms/${roomId}`));
+  const finalData=finalRoom.val();
+
+  if(finalData?.status==="closing"&&finalData.currentRound===roundNo){
+    await runTransaction(statusRef,v=>
+      v==="closing"?"review":v
+    );
+  }
+}
 async function validateSubmission(data,letter){await Promise.all(categories.map(async cat=>{const text=data[cat].text;if(!text){data[cat].status="invalid";data[cat].reason="empty";return;}if(!norm(text).startsWith(norm(letter))){data[cat].status="invalid";data[cat].reason="letter";return;}const verdict=await wikidataCheck(cat,text);data[cat].status=verdict;data[cat].reason=verdict==="review"?"uncertain":"";}));return data;}
-$("answerFields").addEventListener("input",()=>{const fields=[...$("answerFields").querySelectorAll("input")];$("filledCount").textContent=`${fields.filter(x=>x.value.trim()).length}/7`;});
-$("answerForm").addEventListener("submit",async e=>{e.preventDefault();const r=currentRound();if(!r||submitted||Date.now()>=r.endsAt)return;try{const data={};new FormData(e.target).forEach((v,k)=>data[k]={text:String(v).trim(),status:"pending"});$("submitBtn").disabled=true;$("submittedMsg").classList.remove("hidden");$("submittedMsg").textContent="Sprawdzam odpowiedzi…";await validateSubmission(data,r.letter);await set(ref(db,`rooms/${roomId}/rounds/${roomData.currentRound}/submissions/${uid}`),data);await set(ref(db,`rooms/${roomId}/rounds/${roomData.currentRound}/submitted/${uid}`),true);$("submittedMsg").textContent="Odpowiedzi zapisane.";}catch(err){$("submitBtn").disabled=false;$("submittedMsg").textContent="Błąd zapisu: "+err.message;}});
+async function saveDraft(){
+  const r=currentRound();
+  if(!r||submitted||roomData.status!=="playing"||Date.now()>=r.endsAt)return;
+
+  const data={};
+  $("answerFields").querySelectorAll("input").forEach(input=>{
+    data[input.name]={text:input.value.trim()};
+  });
+
+  try{
+    await set(
+      ref(db,`rooms/${roomId}/rounds/${roomData.currentRound}/drafts/${uid}`),
+      data
+    );
+  }catch(error){
+    console.error("Błąd automatycznego zapisu:",error);
+  }
+}
+
+$("answerFields").addEventListener("input",()=>{
+  const fields=[...$("answerFields").querySelectorAll("input")];
+
+  $("filledCount").textContent=
+    `${fields.filter(x=>x.value.trim()).length}/7`;
+
+  clearTimeout(draftTimer);
+  draftTimer=setTimeout(saveDraft,400);
+});
+$("answerForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const r=currentRound();
+  if(!r||submitted||Date.now()>=r.endsAt)return;
+
+  const roundNo=roomData.currentRound;
+  const roomRef=ref(db,`rooms/${roomId}`);
+
+  try{
+    const data={};
+
+    new FormData(e.target).forEach((v,k)=>{
+      data[k]={text:String(v).trim(),status:"pending"};
+    });
+
+    $("submitBtn").disabled=true;
+    $("submittedMsg").classList.remove("hidden");
+    $("submittedMsg").textContent="Zapisywanie odpowiedzi…";
+
+    const draftResult=await runTransaction(roomRef,current=>{
+      if(!current||current.status!=="playing")return;
+      if(current.currentRound!==roundNo)return;
+
+      const round=current.rounds?.[roundNo];
+      if(!round||Date.now()>=round.endsAt)return;
+      if(round.submitted?.[uid])return;
+
+      return {
+        ...current,
+        rounds:{
+          ...current.rounds,
+          [roundNo]:{
+            ...round,
+            drafts:{
+              ...(round.drafts||{}),
+              [uid]:Object.fromEntries(
+                Object.entries(data).map(([cat,a])=>[cat,{text:a.text}])
+              )
+            }
+          }
+        }
+      };
+    });
+
+    if(!draftResult.committed){
+      throw Error("Czas rundy minął albo runda jest już zamykana.");
+    }
+
+    $("submittedMsg").textContent="Sprawdzam odpowiedzi…";
+
+    await validateSubmission(data,r.letter);
+
+    const submitResult=await runTransaction(roomRef,current=>{
+      if(!current||current.status!=="playing")return;
+      if(current.currentRound!==roundNo)return;
+
+      const round=current.rounds?.[roundNo];
+      if(!round||Date.now()>=round.endsAt)return;
+      if(round.submitted?.[uid])return;
+
+      return {
+        ...current,
+        rounds:{
+          ...current.rounds,
+          [roundNo]:{
+            ...round,
+            submissions:{
+              ...(round.submissions||{}),
+              [uid]:data
+            },
+            submitted:{
+              ...(round.submitted||{}),
+              [uid]:true
+            }
+          }
+        }
+      };
+    });
+
+    if(!submitResult.committed){
+      throw Error("Runda została już zamknięta. Odpowiedzi zapisano jako wersję roboczą.");
+    }
+
+    $("submittedMsg").textContent="Odpowiedzi zapisane.";
+
+  }catch(err){
+    $("submitBtn").disabled=false;
+    $("submittedMsg").textContent="Informacja: "+err.message;
+  }
+});
 function renderReview(){show("review");const r=currentRound();if(!r)return;$("reviewTitle").textContent=`Runda ${roomData.currentRound+1} · litera ${r.letter}`;const subs=r.submissions||{},threshold=Math.floor(playerList().length/2)+1;$("reviewAnswers").innerHTML=playerList().map(p=>{const a=subs[p.id]||{};return `<div class="card" style="margin:12px 0"><h3>${esc(p.name)}</h3>${categories.map(cat=>{const answer=a[cat]||{},v=answer.text||"—",status=answer.status,votes=r.votes?.[p.id]?.[cat]||{},yes=Object.values(votes).filter(x=>x===true).length,no=Object.values(votes).filter(x=>x===false).length,approved=yes>=threshold,rejected=no>=threshold;const label=!answer.text?"Brak":status==="valid"?"Potwierdzona":status==="invalid"?"Niepoprawna":approved?"Zatwierdzona głosami":rejected?"Odrzucona głosami":`Do oceny · 👍 ${yes} / 👎 ${no}`;const cls=status==="valid"||approved?"good":status==="invalid"||rejected?"bad":"pending";const voteUI=status==="review"&&answer.text?`<div class="row" style="margin-top:6px"><button class="secondary" data-vote-target="${p.id}" data-vote-cat="${cat}" data-vote-value="yes">👍 Poprawna</button><button class="secondary" data-vote-target="${p.id}" data-vote-cat="${cat}" data-vote-value="no">👎 Błędna</button></div>`:"";return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="answerline"><b>${cat}</b><span>${esc(v)}</span><span class="status ${cls}">${label}</span></div>${voteUI}</div>`}).join("")}</div>`}).join("");}
 $("reviewAnswers").addEventListener("click",async e=>{const b=e.target.closest("[data-vote-target]");if(!b)return;const target=b.dataset.voteTarget,cat=b.dataset.voteCat,value=b.dataset.voteValue==="yes";try{await set(ref(db,`rooms/${roomId}/rounds/${roomData.currentRound}/votes/${target}/${cat}/${uid}`),value);}catch(err){msg("Nie udało się zapisać głosu: "+err.message);}});
-async function startRound(){const roomRef=ref(db,`rooms/${roomId}`);const snap=await get(roomRef);const data=snap.val();if(!data||data.status!=="lobby"&&data.status!=="review")return;const nextNo=(data.currentRound??-1)+1,max=Number(data.settings?.rounds||10);if(nextNo>=max){await runTransaction(ref(db,`rooms/${roomId}/status`),v=>v==="review"?"finished":v);return;}const letter=letters[Math.floor(Math.random()*letters.length)],seconds=Number(data.settings?.seconds||90);const round={letter,startedAt:Date.now(),endsAt:Date.now()+seconds*1000,submissions:{},submitted:{}};const lock=await runTransaction(ref(db,`rooms/${roomId}/status`),v=>(v==="lobby"||v==="review")?"starting":v);if(!lock.committed)return;await set(ref(db,`rooms/${roomId}/rounds/${nextNo}`),round);await update(roomRef,{currentRound:nextNo,status:"playing"});}
+async function startRound(){
+ const roomRef=ref(db,`rooms/${roomId}`);
+ const snap=await get(roomRef);
+ const data=snap.val();
+
+ if(!data||(data.status!=="lobby"&&data.status!=="review"))return;
+
+ const letter=letters[Math.floor(Math.random()*letters.length)];
+ const now=Date.now();
+
+ const result=await runTransaction(roomRef,current=>{
+   if(!current||(current.status!=="lobby"&&current.status!=="review"))return;
+
+   const nextNo=(current.currentRound??-1)+1;
+   const max=Number(current.settings?.rounds||10);
+
+   if(nextNo>=max){
+     if(current.status!=="review")return;
+     return {...current,status:"finished"};
+   }
+
+   const seconds=Number(current.settings?.seconds||90);
+
+   const round={
+     letter,
+     startedAt:now,
+     endsAt:now+seconds*1000,
+     submissions:{},
+     submitted:{}
+   };
+
+   return {
+     ...current,
+     currentRound:nextNo,
+     status:"playing",
+     rounds:{
+       ...(current.rounds||{}),
+       [nextNo]:round
+     }
+   };
+ });
+
+ if(!result.committed)return;
+}
 $("startBtn").onclick=async()=>{const rounds=Number($("roundCount").value),seconds=Number($("roundSeconds").value);await update(ref(db,`rooms/${roomId}`),{settings:{rounds,seconds}});await startRound();};$("nextBtn").onclick=startRound;$("newGameBtn").onclick=async()=>{await update(ref(db,`rooms/${roomId}`),{status:"lobby",currentRound:-1,rounds:null});};
 $("copyBtn").onclick=async()=>{const url=new URL(location.href);url.searchParams.set("room",roomId);await navigator.clipboard.writeText(`Kod: ${roomId}\n${url}`);$("copyBtn").textContent="Skopiowano!";};$("leaveBtn").onclick=async()=>{if(unsubscribe)unsubscribe();await remove(ref(db,`rooms/${roomId}/players/${uid}`));roomId=null;show("setup");};
 async function enterRoom(id,name,create){
