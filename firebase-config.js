@@ -1,3 +1,4 @@
+// Konfiguracja publicznej aplikacji Firebase. Nie umieszczaj tutaj haseł ani kluczy administracyjnych.
 window.PM_FIREBASE_CONFIG = {
   apiKey: "AIzaSyB4pL8Z_3I8PEJiupgRDM5a01GUstUGTyY",
   authDomain: "panstwa-miasta-by-pg.firebaseapp.com",

@@ -1,31 +1,42 @@
-# Państwa–Miasta Online — prototyp multiplayer
+# Państwa–Miasta Online — wersja testowa bez płatnego backendu
 
-## Co zawiera
-- Interfejs na telefon i komputer.
-- Pokoje z kodem, do 10 graczy.
-- Synchronizację przez Firebase Realtime Database.
-- 7 kategorii, 5/10/15/20 rund, timer 60/90/120 s.
-- Ranking sumujący zakończone rundy.
-- Weryfikację pierwszej litery i punktowanie unikalnych/powtórzonych odpowiedzi.
+Ta wersja jest przeznaczona do testów ze znajomymi i korzysta z Firebase Authentication (logowanie anonimowe), Firebase Realtime Database, GitHub Pages oraz publicznego endpointu Wikidata. Nie wymaga Firebase Cloud Functions ani planu Blaze.
 
-## Ważne ograniczenia prototypu
-To jest kod aplikacji, nie już opublikowana usługa. Aby połączyć urządzenia, trzeba utworzyć własny projekt Firebase i opublikować pliki na hostingu HTTPS. W tej wersji ocena semantyczna kategorii (czy słowo jest rzeczywiście miastem/rośliną itd.) nie jest automatycznie rozstrzygana przez internet; prototyp sprawdza literę, a weryfikację kategorii należy rozbudować przed użyciem turniejowym. Głosowanie nad sporami i bezpieczne reguły uprawnień też wymagają kolejnego etapu.
+## Pliki
+- `index.html` — aplikacja gry.
+- `firebase-config.js` — konfiguracja Twojego projektu Firebase.
+- `database.rules.json` — reguły dostępu do Realtime Database.
 
-## Uruchomienie
-1. Utwórz projekt w https://console.firebase.google.com/.
-2. Dodaj aplikację Web i skopiuj konfigurację do `firebase-config.example.js`; uzupełnij pola i zmień nazwę pliku na `firebase-config.js`.
-3. W Authentication -> Sign-in method włącz **Anonymous**.
-4. Utwórz Realtime Database (najlepiej region europe-west1).
-5. Wklej zawartość `database.rules.json` w zakładce Realtime Database -> Rules i opublikuj.
-6. Opublikuj `index.html` i `firebase-config.js` na hostingu HTTPS (np. Firebase Hosting). `firebase-config.js` musi być obok `index.html`.
+## Co działa w tej wersji
+- pokoje i kody dołączania, 2–10 osób;
+- synchronizacja stanu pokoju przez Realtime Database;
+- rundy z losową literą i timerem;
+- prywatne odpowiedzi do końca rundy;
+- sprawdzanie pierwszej litery;
+- wstępna kontrola kategorii przez Wikidata dla państw, miast, imion, zwierząt, roślin i zawodów;
+- głosowanie graczy nad odpowiedziami oznaczonymi „Do oceny”;
+- punktacja 10 za unikalną zaakceptowaną odpowiedź i 5 za powtórzoną.
 
-## Test lokalny
-Nie otwieraj pliku przez `file://`. Uruchom serwer lokalny, np. `python -m http.server 8000`, a następnie otwórz http://localhost:8000. Firebase wymaga poprawnej konfiguracji.
+## Ograniczenia
+- To wersja testowa, nie produkt produkcyjny. Gracze w pokoju są sobie wzajemnie zaufani; członek pokoju ma szerokie uprawnienia do danych tego pokoju.
+- Weryfikacja Wikidata może nie rozpoznać odmiany, synonimu, nazwy regionalnej lub nowego hasła. Takie odpowiedzi trafiają do głosowania. „Rzecz” zawsze wymaga głosowania.
+- Wikidata jest zewnętrzną, publiczną usługą i może czasem odpowiadać wolno lub ograniczać zapytania.
+- Nie ma serwerowej ochrony przed celowym manipulowaniem wynikami. Nie używaj tej wersji do rozgrywek z nieznajomymi.
+- Przy wyjściu gracza jego wpis jest usuwany, więc wynik wcześniejszych rund tego gracza może przestać być widoczny. Warto kończyć grę w jednym składzie.
 
-## Dalsze prace przed publicznym użyciem
-- Walidacja serwerowa (Cloud Functions) i ograniczenie zapisu do własnych odpowiedzi.
-- Weryfikacja kategorii przez słownik/bazę wiedzy, z tolerancją synonimów i nazw własnych.
-- Głosowanie/odwołania przy odpowiedziach spornych.
-- Mechanizm zamykania rundy i startu następnej rundy odporny na równoczesne kliknięcia.
-- Reguły prywatności odpowiedzi do czasu zakończenia rundy.
-- Zabezpieczenie przed wielokrotnym dołączaniem i nadużyciami.
+## Konfiguracja Firebase
+1. W Firebase Console otwórz Authentication → Sign-in method i włącz **Anonymous**.
+2. Otwórz Realtime Database → Rules.
+3. Wklej zawartość `database.rules.json` i opublikuj reguły.
+4. W Authentication → Settings → Authorized domains dodaj domenę GitHub Pages po opublikowaniu strony (np. `twoj-login.github.io`).
+5. Nie włączaj planu Blaze. Ta wersja nie korzysta z Cloud Functions.
+
+## Publikacja przez GitHub Pages
+1. W repozytorium `panstwa-miasta-online` podmień `index.html`, `firebase-config.js` i `database.rules.json` na pliki z tego pakietu.
+2. Otwórz Settings → Pages.
+3. W sekcji Build and deployment wybierz Deploy from a branch, branch `main`, folder `/ (root)`, a następnie Save.
+4. Po opublikowaniu dodaj domenę `twoj-login.github.io` w Firebase Authentication → Settings → Authorized domains.
+5. Otwórz adres GitHub Pages na dwóch urządzeniach i przetestuj utworzenie pokoju oraz dołączenie kodem.
+
+## Ważne
+Konfiguracja Firebase w `firebase-config.js` jest publiczna z założenia dla aplikacji webowej. Bezpieczeństwo opiera się na regułach bazy i uwierzytelnianiu, a nie na ukrywaniu `apiKey`. Nigdy nie umieszczaj w repozytorium haseł, prywatnych kluczy ani plików service account.
