@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pl">
 <head>
@@ -53,7 +54,44 @@ $("reviewAnswers").addEventListener("click",async e=>{const b=e.target.closest("
 async function startRound(){const roomRef=ref(db,`rooms/${roomId}`);const snap=await get(roomRef);const data=snap.val();if(!data||data.status!=="lobby"&&data.status!=="review")return;const nextNo=(data.currentRound??-1)+1,max=Number(data.settings?.rounds||10);if(nextNo>=max){await runTransaction(ref(db,`rooms/${roomId}/status`),v=>v==="review"?"finished":v);return;}const letter=letters[Math.floor(Math.random()*letters.length)],seconds=Number(data.settings?.seconds||90);const round={letter,startedAt:Date.now(),endsAt:Date.now()+seconds*1000,submissions:{},submitted:{}};const lock=await runTransaction(ref(db,`rooms/${roomId}/status`),v=>(v==="lobby"||v==="review")?"starting":v);if(!lock.committed)return;await set(ref(db,`rooms/${roomId}/rounds/${nextNo}`),round);await update(roomRef,{currentRound:nextNo,status:"playing"});}
 $("startBtn").onclick=async()=>{const rounds=Number($("roundCount").value),seconds=Number($("roundSeconds").value);await update(ref(db,`rooms/${roomId}`),{settings:{rounds,seconds}});await startRound();};$("nextBtn").onclick=startRound;$("newGameBtn").onclick=async()=>{await update(ref(db,`rooms/${roomId}`),{status:"lobby",currentRound:-1,rounds:null});};
 $("copyBtn").onclick=async()=>{const url=new URL(location.href);url.searchParams.set("room",roomId);await navigator.clipboard.writeText(`Kod: ${roomId}\n${url}`);$("copyBtn").textContent="Skopiowano!";};$("leaveBtn").onclick=async()=>{if(unsubscribe)unsubscribe();await remove(ref(db,`rooms/${roomId}/players/${uid}`));roomId=null;show("setup");};
-async function enterRoom(id,name,create){roomId=id;const roomRef=ref(db,`rooms/${id}`),snap=await get(roomRef),player={name,id:uid,joinedAt:Date.now()};if(create){if(snap.exists())throw Error("Taki kod już istnieje. Spróbuj ponownie.");await set(roomRef,{status:"lobby",currentRound:-1,settings:{rounds:10,seconds:90},players:{[uid]:player},rounds:{}});}else{if(!snap.exists())throw Error("Nie znaleziono pokoju.");const data=snap.val();if(data.status!=="lobby")throw Error("Do pokoju można dołączyć tylko przed rozpoczęciem gry.");const players=data.players||{};if(players[uid]){}else{if(Object.keys(players).length>=10)throw Error("Pokój jest pełny (maks. 10 osób).");await set(ref(db,`rooms/${id}/players/${uid}`),player);}}if(unsubscribe)unsubscribe();unsubscribe=onValue(roomRef,s=>{roomData=s.val()||{};render();});history.replaceState({},"",`${location.pathname}?room=${id}`);}
+async function enterRoom(id,name,create){
+  roomId=id;
+  const roomRef=ref(db,`rooms/${id}`);
+  const snap=await get(roomRef);
+  const player={name,id:uid,joinedAt:Date.now()};
+
+  if(create){
+    if(snap.exists())throw Error("Taki kod już istnieje. Spróbuj ponownie.");
+    await set(roomRef,{
+      status:"lobby",
+      currentRound:-1,
+      settings:{rounds:10,seconds:90},
+      players:{[uid]:player},
+      rounds:{}
+    });
+  }else{
+    if(!snap.exists())throw Error("Nie znaleziono pokoju.");
+    const data=snap.val();
+    const players=data.players||{};
+
+    if(players[uid]){
+      // Gracz już należy do pokoju – może wrócić.
+    }else{
+      if(data.status!=="lobby")
+        throw Error("Do pokoju można dołączyć tylko przed rozpoczęciem gry.");
+      if(Object.keys(players).length>=10)
+        throw Error("Pokój jest pełny (maks. 10 osób).");
+      await set(ref(db,`rooms/${id}/players/${uid}`),player);
+    }
+  }
+
+  if(unsubscribe)unsubscribe();
+  unsubscribe=onValue(roomRef,s=>{
+    roomData=s.val()||{};
+    render();
+  });
+  history.replaceState({},"",`${location.pathname}?room=${id}`);
+}
 $("createBtn").onclick=async()=>{try{const n=cleanNick($("nick").value);if(!n)throw Error("Wpisz nick.");await enterRoom(code(),n,true);}catch(e){msg(e.message);}};$("joinBtn").onclick=async()=>{try{const n=cleanNick($("nick").value),id=$("roomCode").value.trim().toUpperCase();if(!n||!id)throw Error("Wpisz nick i kod pokoju.");await enterRoom(id,n,false);}catch(e){msg(e.message);}};
 async function boot(){if(!firebaseConfig){msg("Brak konfiguracji Firebase w firebase-config.js.");return;}app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);const credential=await signInAnonymously(auth);uid=credential.user.uid;const q=new URLSearchParams(location.search).get("room");if(q)$("roomCode").value=q;}
 boot().catch(e=>msg("Błąd połączenia: "+e.message));
