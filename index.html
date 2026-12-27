@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Państwa–Miasta Online</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#667085;--brand:#2457d6;--line:#e4e8f0;--good:#16834a;--warn:#a15c00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#142b52;color:white;padding:18px max(18px,calc((100% - 980px)/2));}
+header strong{font-size:20px}main{max-width:980px;margin:22px auto;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px;box-shadow:0 3px 14px #15264a0a}
+h1,h2,h3{margin:0 0 12px}h1{font-size:24px}h2{font-size:19px}
+input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #cbd3e1}
+input,select{width:100%;background:white;color:var(--ink)}button{background:var(--brand);color:white;border:0;font-weight:650;cursor:pointer}button.secondary{background:#e9eefb;color:#1c3d89}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field label{display:block;font-weight:650;font-size:14px;margin:0 0 5px}
+.pill{display:inline-block;background:#edf2ff;color:#2147a0;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700}
+.bigletter{font-size:60px;font-weight:850;line-height:1;text-align:center;color:var(--brand)}
+.timer{text-align:center;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted);text-transform:uppercase}
+.ranknum{font-weight:800;width:40px}.score{font-weight:800;font-variant-numeric:tabular-nums}
+.notice{background:#fff7e6;border:1px solid #f4d28d;padding:12px;border-radius:10px;color:#754500}
+.good{color:var(--good);font-weight:700}.bad{color:#b42318;font-weight:700}
+.answerline{display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+@media(max-width:560px){.answerline{grid-template-columns:90px 1fr}.answerline .status{grid-column:2}.row>*{min-width:100%}.timer{font-size:23px}}
+</style>
+</head>
+<body>
+<header><strong>🎲 Państwa–Miasta Online</strong><div class="muted" style="color:#c9d6f1">Wspólna gra na telefonach i komputerach</div></header>
+<main>
+<section id="setup" class="card">
+<h1>Dołącz do gry</h1>
+<p class="muted">Utwórz nowy pokój albo wpisz kod otrzymany od znajomego. Gra obsługuje 2–10 osób.</p>
+<div class="grid">
+<div class="field"><label>Twój nick</label><input id="nick" maxlength="18" placeholder="Np. Piotr"></div>
+<div class="field"><label>Kod pokoju (przy dołączaniu)</label><input id="roomCode" maxlength="6" placeholder="ABC123" style="text-transform:uppercase"></div>
+</div>
+<div class="row" style="margin-top:12px">
+<button id="createBtn">Utwórz pokój</button><button class="secondary" id="joinBtn">Dołącz do pokoju</button>
+</div>
+<p id="setupMsg" class="muted"></p>
+</section>
+
+<section id="lobby" class="hidden">
+<div class="card">
+<div class="row"><div><span class="pill">POKÓJ</span><h1 id="roomTitle">------</h1></div><div style="text-align:right"><span class="pill" id="playerCount">0/10 graczy</span></div></div>
+<p class="muted">Udostępnij znajomym kod lub link. Każdy dołącza na swoim urządzeniu.</p>
+<div class="row"><button class="secondary" id="copyBtn">Kopiuj kod i link</button><button class="secondary" id="leaveBtn">Opuść pokój</button></div>
+</div>
+<div class="card"><h2>Gracze</h2><div id="playersList" class="grid"></div></div>
+<div class="card">
+<h2>Ustawienia gry</h2>
+<div class="grid">
+<div class="field"><label>Liczba rund</label><select id="roundCount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
+<div class="field"><label>Czas rundy</label><select id="roundSeconds"><option value="60">60 sekund</option><option value="90" selected>90 sekund</option><option value="120">120 sekund</option></select></div>
+</div>
+<p class="muted">Każdy uczestnik może rozpocząć grę. Ustawienia zostają zablokowane po starcie.</p>
+<button id="startBtn">Rozpocznij grę</button>
+</div>
+</section>
+
+<section id="game" class="hidden">
+<div class="card">
+<div class="row"><div><span class="pill" id="roundBadge">RUNDA 1/10</span><h1>Wpisz odpowiedzi</h1></div><div><div class="timer" id="timer">01:30</div><div class="muted" style="text-align:center">pozostały czas</div></div></div>
+<div class="bigletter" id="letter">A</div>
+<div class="muted" style="text-align:center">Wszystkie odpowiedzi muszą zaczynać się na tę literę.</div>
+</div>
+<div class="card"><div class="row"><h2 style="flex:2">Twoja karta odpowiedzi</h2><span class="pill" id="filledCount">0/7</span></div>
+<form id="answerForm"><div id="answerFields" class="grid"></div><p class="muted">Odpowiedzi są prywatne do końca rundy.</p><button id="submitBtn" type="submit">Zatwierdź odpowiedzi</button></form>
+<p id="submittedMsg" class="good hidden">Odpowiedzi zapisane. Możesz poczekać na pozostałych.</p></div>
+<div class="card"><h2>🏆 Aktualna punktacja</h2><p class="muted">Suma punktów z zakończonych rund.</p><div id="liveRanking"></div></div>
+</section>
+
+<section id="review" class="hidden">
+<div class="card"><span class="pill">PODSUMOWANIE RUNDY</span><h1 id="reviewTitle">Runda zakończona</h1><p class="muted">Sprawdź odpowiedzi. Każdy gracz może ocenić odpowiedzi innych. Odpowiedź uznana za poprawną przez większość uczestników otrzyma punkty.</p><div id="reviewAnswers"></div></div>
+<div class="card"><h2>🏆 Ranking po rundzie</h2><div id="reviewRanking"></div><button id="nextBtn">Przejdź dalej</button></div>
+</section>
+
+<section id="final" class="hidden">
+<div class="card"><span class="pill">KONIEC GRY</span><h1>🏆 Klasyfikacja końcowa</h1><div id="finalRanking"></div><button id="newGameBtn">Wróć do lobby</button></div>
+</section>
+</main>
+<footer>Państwa–Miasta Online · wersja testowa</footer>
+<script src="firebase-config.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getDatabase,ref,set,get,update,onValue,runTransaction,remove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// Wklej konfigurację swojego projektu Firebase w pliku firebase-config.js lub poniżej.
+const firebaseConfig = window.PM_FIREBASE_CONFIG;
+const $ = id => document.getElementById(id);
+const categories=["Państwo","Miasto","Imię","Zwierzę","Roślina","Rzecz","Zawód"];
+const letters=[..."ABCDEFGHIJKLMNOPRSTUWZ"];
+let app,auth,db,uid,roomId,roomData={},unsubscribe=null,tick=null,submitted=false;
+const show=id=>{["setup","lobby","game","review","final"].forEach(x=>$(x).classList.toggle("hidden",x!==id));};
+const msg=t=>$("setupMsg").textContent=t;
+const cleanNick=s=>s.trim().slice(0,18);
+function code(){return Math.random().toString(36).slice(2,8).toUpperCase();}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function playerList(){return Object.values(roomData.players||{});}
+function myPlayer(){return (roomData.players||{})[uid];}
+function currentRound(){return roomData.rounds?.[roomData.currentRound]||null;}
+function pointsForRound(round){
+ const players=roomData.players||{}, subs=round?.submissions||{}, totals={};
+ Object.keys(players).forEach(id=>totals[id]=0);
+ for(const cat of categories){
+  const entries=[];
+  Object.entries(subs).forEach(([pid,answers])=>{const a=(answers||{})[cat];if(a?.text?.trim() && a.valid===true) entries.push([pid,a.text.trim().toLocaleLowerCase("pl-PL")]);});
+  const counts={}; entries.forEach(([,v])=>counts[v]=(counts[v]||0)+1);
+  entries.forEach(([pid,v])=>totals[pid]=(totals[pid]||0)+(counts[v]>1?5:10));
+ }
+ return totals;
+}
+function totalScores(){
+ const scores={};Object.keys(roomData.players||{}).forEach(id=>scores[id]=0);
+ Object.values(roomData.rounds||{}).forEach(r=>{const p=pointsForRound(r);Object.entries(p).forEach(([id,n])=>scores[id]=(scores[id]||0)+n);});
+ return scores;
+}
+function rankingHTML(){
+ const scores=totalScores();return `<table><thead><tr><th>#</th><th>Gracz</th><th>Punkty</th></tr></thead><tbody>${Object.entries(scores).sort((a,b)=>b[1]-a[1]).map(([id,n],i)=>`<tr><td class="ranknum">${i+1}</td><td>${esc(roomData.players[id]?.name||"Gracz")}</td><td class="score">${n}</td></tr>`).join("")}</tbody></table>`;
+}
+function render(){
+ if(!roomData||!roomData.players)return;
+ $("roomTitle").textContent=roomId;$("playerCount").textContent=`${playerList().length}/10 graczy`;
+ $("playersList").innerHTML=playerList().map(p=>`<div class="card" style="margin:0;padding:12px">👤 <b>${esc(p.name)}</b> ${p.id===uid?'<span class="pill">Ty</span>':''}</div>`).join("");
+ $("liveRanking").innerHTML=rankingHTML();$("reviewRanking").innerHTML=rankingHTML();$("finalRanking").innerHTML=rankingHTML();
+ const status=roomData.status||"lobby";
+ if(status==="lobby"){show("lobby");$("startBtn").disabled=playerList().length<2;}
+ else if(status==="playing"){renderGame();}
+ else if(status==="review"){renderReview();}
+ else if(status==="finished"){show("final");}
+}
+function renderGame(){
+ show("game");const r=currentRound();if(!r)return;
+ $("roundBadge").textContent=`RUNDA ${roomData.currentRound+1}/${roomData.settings.rounds}`;
+ $("letter").textContent=r.letter;
+ const mine=r.submissions?.[uid]||{};
+ submitted=!!r.submitted?.[uid];
+ $("answerFields").innerHTML=categories.map(cat=>`<div class="field"><label>${cat}</label><input name="${cat}" maxlength="45" autocomplete="off" ${submitted?"disabled":""} value="${esc(mine[cat]?.text||"")}" placeholder="Na literę ${r.letter}"></div>`).join("");
+ $("submitBtn").disabled=submitted;$("submittedMsg").classList.toggle("hidden",!submitted);
+ $("filledCount").textContent=`${Object.values(mine).filter(x=>x?.text?.trim()).length}/7`;
+ if(tick)clearInterval(tick);
+ tick=setInterval(async()=>{const left=Math.max(0,Math.ceil((r.endsAt-Date.now())/1000));$("timer").textContent=`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;if(left===0){clearInterval(tick);await closeRoundIfNeeded();}},250);
+}
+$("answerForm").addEventListener("submit",async e=>{
+ e.preventDefault();const r=currentRound();if(!r||submitted)return;
+ const data={};new FormData(e.target).forEach((v,k)=>{const text=String(v).trim();data[k]={text,valid:text.length>0&&text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleUpperCase("pl-PL").startsWith(r.letter)};});
+ await update(ref(db,`rooms/${roomId}/rounds/${roomData.currentRound}/submissions/${uid}`),data);
+ await set(ref(db,`rooms/${roomId}/rounds/${roomData.currentRound}/submitted/${uid}`),true);
+});
+async function closeRoundIfNeeded(){
+ const r=currentRound();if(!r)return;
+ if(Date.now()>=r.endsAt){await update(ref(db,`rooms/${roomId}`,),{status:"review"});}
+}
+function renderReview(){
+ show("review");const r=currentRound();if(!r)return;
+ $("reviewTitle").textContent=`Runda ${roomData.currentRound+1} · litera ${r.letter}`;
+ const subs=r.submissions||{};
+ $("reviewAnswers").innerHTML=playerList().map(p=>{
+  const a=subs[p.id]||{};
+  return `<div class="card" style="margin:12px 0"><h3>${esc(p.name)}</h3>${categories.map(cat=>{const v=a[cat]?.text||"—",valid=!!a[cat]?.valid;return `<div class="answerline"><b>${cat}</b><span>${esc(v)}</span><span class="status ${v==="—"?"bad":valid?"good":"bad"}">${v==="—"?"Brak":valid?"Poprawna litera":"Zła litera"}</span></div>`}).join("")}</div>`;
+ }).join("");
+}
+async function startRound(){
+ const roundNo=roomData.currentRound??-1, max=Number(roomData.settings?.rounds||10);
+ if(roundNo+1>=max){await update(ref(db,`rooms/${roomId}`),{status:"finished"});return;}
+ const letter=letters[Math.floor(Math.random()*letters.length)], seconds=Number(roomData.settings?.seconds||90);
+ const next={letter,startedAt:Date.now(),endsAt:Date.now()+seconds*1000,submissions:{},submitted:{}};
+ await set(ref(db,`rooms/${roomId}/rounds/${roundNo+1}`),next);
+ await update(ref(db,`rooms/${roomId}`),{currentRound:roundNo+1,status:"playing"});
+}
+$("startBtn").onclick=async()=>{
+ const rounds=Number($("roundCount").value),seconds=Number($("roundSeconds").value);
+ await update(ref(db,`rooms/${roomId}`),{settings:{rounds,seconds},currentRound:-1});
+ await startRound();
+};
+$("nextBtn").onclick=startRound;
+$("newGameBtn").onclick=async()=>{await update(ref(db,`rooms/${roomId}`),{status:"lobby",currentRound:-1,rounds:null});};
+$("copyBtn").onclick=async()=>{const url=new URL(location.href);url.searchParams.set("room",roomId);await navigator.clipboard.writeText(`Kod: ${roomId}\n${url}`);$("copyBtn").textContent="Skopiowano!";};
+$("leaveBtn").onclick=async()=>{if(unsubscribe)unsubscribe();await remove(ref(db,`rooms/${roomId}/players/${uid}`));roomId=null;show("setup");};
+async function enterRoom(id,name,create){
+ roomId=id;
+ const roomRef=ref(db,`rooms/${id}`);const snap=await get(roomRef);
+ if(create){if(snap.exists())throw Error("Taki kod już istnieje. Spróbuj ponownie.");await set(roomRef,{status:"lobby",currentRound:-1,settings:{rounds:10,seconds:90},players:{},rounds:{}});}
+ else if(!snap.exists())throw Error("Nie znaleziono pokoju.");
+ const pSnap=await get(ref(db,`rooms/${id}/players`));if(Object.keys(pSnap.val()||{}).length>=10)throw Error("Pokój jest pełny (maks. 10 osób).");
+ await set(ref(db,`rooms/${id}/players/${uid}`),{name,id:uid,joinedAt:Date.now()});
+ if(unsubscribe)unsubscribe();
+ unsubscribe=onValue(roomRef,s=>{roomData=s.val()||{};render();});
+ history.replaceState({}, "", `${location.pathname}?room=${id}`);
+}
+$("createBtn").onclick=async()=>{
+ try{const n=cleanNick($("nick").value);if(!n)throw Error("Wpisz nick.");let id=code();await enterRoom(id,n,true);}
+ catch(e){msg(e.message);}
+};
+$("joinBtn").onclick=async()=>{
+ try{const n=cleanNick($("nick").value),id=$("roomCode").value.trim().toUpperCase();if(!n||!id)throw Error("Wpisz nick i kod pokoju.");await enterRoom(id,n,false);}
+ catch(e){msg(e.message);}
+};
+async function boot(){
+ if(!firebaseConfig){msg("Aplikacja wymaga konfiguracji Firebase. Zobacz plik README.");return;}
+ app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);
+ await signInAnonymously(auth);uid=auth.currentUser.uid;
+ const q=new URLSearchParams(location.search).get("room");if(q)$("roomCode").value=q;
+}
+boot().catch(e=>msg("Błąd połączenia: "+e.message));
+</script>
+</body></html>
