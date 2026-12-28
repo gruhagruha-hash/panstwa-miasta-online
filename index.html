@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pl">
 <head>
@@ -165,6 +166,41 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
 .category-readonly-item{padding:9px 12px;margin:6px 5px 0 0;display:inline-flex;background:#202e44;border:1px solid #ffffff12;border-radius:10px;font-size:13px}
 .owner-only-note{margin-top:12px}
 
+/* PODIUM */
+.podium{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;align-items:end;margin:28px auto 25px;max-width:650px;
+}
+.podium-column{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
+.podium-name{font-weight:850;font-size:14px;overflow-wrap:anywhere;margin:7px 0 3px}
+.podium-score{font-size:14px;color:var(--pear);font-weight:900;margin-bottom:9px}
+.podium-avatar{
+ width:74px;height:74px;border-radius:24px;
+ display:grid;place-items:center;font-size:43px;
+ background:linear-gradient(145deg,#354765,#252f49);
+ border:2px solid #ffffff20;box-shadow:0 8px 20px #0004;
+}
+.podium-column.place-1 .podium-avatar{
+ width:92px;height:92px;font-size:54px;
+ border-color:#f5d46b;box-shadow:0 0 25px #f5d46b30;
+}
+.podium-platform{
+ width:100%;display:flex;align-items:center;justify-content:center;
+ border-radius:13px 13px 0 0;font-size:27px;font-weight:950;
+ color:#fff;background:linear-gradient(145deg,#465879,#293954);
+ border:1px solid #ffffff18;border-bottom:0;
+}
+.place-1 .podium-platform{height:115px;background:linear-gradient(145deg,#9b7c37,#5f4b2b);color:#ffe49a}
+.place-2 .podium-platform{height:82px;background:linear-gradient(145deg,#687b91,#3c5068);color:#e1eaf5}
+.place-3 .podium-platform{height:62px;background:linear-gradient(145deg,#95684a,#60432f);color:#ffd0a7}
+.podium-empty{font-size:12px;color:var(--muted);padding:10px}
+.final-list-title{text-align:left;margin:28px 0 12px}
+.final-list{background:#202e44;border:1px solid #ffffff12;border-radius:14px;overflow:hidden}
+.final-list table{margin:0}
+.final-list td:first-child{color:var(--pear);font-weight:900;width:55px}
+.final-list td:last-child{color:var(--pear);font-weight:900}
+.final-list tr:last-child td{border-bottom:0}
+
 @media(max-width:650px){
  main{margin:16px auto;padding:0 11px}
  header{padding:14px}
@@ -187,6 +223,14 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
  .category-row{grid-template-columns:25px 1fr}
  .category-row button{grid-column:2}
  th,td{padding:9px 7px}
+ .podium{gap:5px;margin-top:22px}
+ .podium-avatar{width:58px;height:58px;font-size:34px;border-radius:18px}
+ .podium-column.place-1 .podium-avatar{width:72px;height:72px;font-size:43px}
+ .podium-name{font-size:12px}
+ .podium-score{font-size:12px}
+ .place-1 .podium-platform{height:95px}
+ .place-2 .podium-platform{height:68px}
+ .place-3 .podium-platform{height:52px}
 }
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}
@@ -328,7 +372,20 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
      <div class="field">
       <label>Liczba rund</label>
       <select id="roundCount">
-       <option>5</option><option selected>10</option><option>15</option><option>20</option>
+       <option value="2">2 rundy</option>
+       <option value="3">3 rundy</option>
+       <option value="4">4 rundy</option>
+       <option value="5">5 rund</option>
+       <option value="6">6 rund</option>
+       <option value="7">7 rund</option>
+       <option value="8">8 rund</option>
+       <option value="9">9 rund</option>
+       <option value="10" selected>10 rund</option>
+       <option value="11">11 rund</option>
+       <option value="12">12 rund</option>
+       <option value="13">13 rund</option>
+       <option value="14">14 rund</option>
+       <option value="15">15 rund</option>
       </select>
      </div>
      <div class="field">
@@ -437,7 +494,10 @@ const firebaseConfig=window.PM_FIREBASE_CONFIG;
 const $=id=>document.getElementById(id);
 
 const defaultCategories=["Państwo","Miasto","Imię","Zwierzę","Roślina","Rzecz","Zawód"];
-const letters=[..."ABCDEFGHIJKLMNOPRSTUWYZ"];
+
+/* Litery, dla których istnieją zarówno państwa, jak i miasta w języku polskim.
+   Y zostało usunięte, ponieważ nie ma polskiej nazwy państwa na tę literę. */
+const letters=[..."ABCDEFGHIJKLMNOPRSTUWZ"];
 
 const classIds={
  "Państwo":["Q6256","Q3624078"],
@@ -590,12 +650,69 @@ function totalScores(){
  return scores;
 }
 
-function rankingHTML(){
+function sortedRanking(){
  const scores=totalScores();
+ return Object.entries(scores)
+  .map(([id,score])=>({id,score,player:roomData.players?.[id]||{}}))
+  .sort((a,b)=>b.score-a.score);
+}
+
+function rankingHTML(){
+ const ranking=sortedRanking();
  return `<table><thead><tr><th>#</th><th>Gracz</th><th>Punkty</th></tr></thead>
- <tbody>${Object.entries(scores).sort((a,b)=>b[1]-a[1]).map(([id,n],i)=>`
- <tr><td class="ranknum">${i+1}</td><td>${esc(roomData.players[id]?.name||"Gracz")}</td>
- <td class="score">${n}</td></tr>`).join("")}</tbody></table>`;
+ <tbody>${ranking.map((item,i)=>`
+ <tr><td class="ranknum">${i+1}</td>
+ <td>${esc(item.player.avatar||"🐼")} ${esc(item.player.name||"Gracz")}</td>
+ <td class="score">${item.score}</td></tr>`).join("")}</tbody></table>`;
+}
+
+/* KOŃCOWE PODIUM */
+
+function finalRankingHTML(){
+ const ranking=sortedRanking();
+ if(!ranking.length)return '<p class="muted">Brak wyników do wyświetlenia.</p>';
+
+ const first=ranking[0];
+ const second=ranking[1];
+ const third=ranking[2];
+
+ const podiumOrder=[
+  second?{...second,place:2}:null,
+  first?{...first,place:1}:null,
+  third?{...third,place:3}:null
+ ].filter(Boolean);
+
+ const podium=`
+ <div class="podium">
+  ${podiumOrder.map(item=>`
+   <div class="podium-column place-${item.place}">
+    <div class="podium-name">${esc(item.player.name||"Gracz")}</div>
+    <div class="podium-score">${item.score} pkt</div>
+    <div class="podium-avatar">${esc(item.player.avatar||"🐼")}</div>
+    <div class="podium-platform">${item.place}</div>
+   </div>
+  `).join("")}
+ </div>`;
+
+ const remaining=ranking.slice(3,10);
+ const list=remaining.length?`
+ <h2 class="final-list-title">Pozostali gracze</h2>
+ <div class="final-list">
+  <table>
+   <thead><tr><th>Miejsce</th><th>Gracz</th><th>Punkty</th></tr></thead>
+   <tbody>
+    ${remaining.map((item,i)=>`
+     <tr>
+      <td>${i+4}.</td>
+      <td>${esc(item.player.avatar||"🐼")} ${esc(item.player.name||"Gracz")}</td>
+      <td>${item.score}</td>
+     </tr>
+    `).join("")}
+   </tbody>
+  </table>
+ </div>`:"";
+
+ return podium+list;
 }
 
 /* EDYTOR KATEGORII – TYLKO TWÓRCA POKOJU */
@@ -654,7 +771,7 @@ function render(){
   </div>
  </div>`).join("");
 
- $("roundCount").value=String(settings.rounds||10);
+ $("roundCount").value=String(Math.min(15,Math.max(2,Number(settings.rounds||10))));
  $("roundSeconds").value=String(settings.seconds||90);
  $("roundCount").disabled=!owner;
  $("roundSeconds").disabled=!owner;
@@ -671,7 +788,7 @@ function render(){
 
  $("liveRanking").innerHTML=rankingHTML();
  $("reviewRanking").innerHTML=rankingHTML();
- $("finalRanking").innerHTML=rankingHTML();
+ $("finalRanking").innerHTML=finalRankingHTML();
 
  const status=roomData.status||"lobby";
  if(status==="lobby"){
@@ -981,7 +1098,7 @@ async function startRound(){
   if(current.status==="lobby"&&current.owner!==uid)return;
 
   const nextNo=(current.currentRound??-1)+1;
-  const max=Number(current.settings?.rounds||10);
+  const max=Math.min(15,Math.max(2,Number(current.settings?.rounds||10)));
   if(nextNo>=max){
    if(current.status!=="review")return;
    return {...current,status:"finished"};
@@ -1012,6 +1129,11 @@ $("startBtn").onclick=async()=>{
  if(!isOwner())return;
  const rounds=Number($("roundCount").value);
  const seconds=Number($("roundSeconds").value);
+
+ if(!Number.isInteger(rounds)||rounds<2||rounds>15){
+  $("categoryMsg").textContent="Wybierz od 2 do 15 rund.";
+  return;
+ }
  if(configuredCategories().length===0){
   $("categoryMsg").textContent="Wybierz przynajmniej jedną kategorię.";
   return;
@@ -1178,7 +1300,6 @@ async function enterRoom(id,name,create){
   const players=data.players||{};
 
   if(players[uid]){
-   // Przy ponownym wejściu zachowujemy gracza, ale aktualizujemy nick i awatar.
    await update(ref(db,`rooms/${id}/players/${uid}`),{name,avatar});
   }else{
    if(data.status!=="lobby")throw Error("Do pokoju można dołączyć tylko przed rozpoczęciem gry.");
