@@ -98,7 +98,7 @@ tr:last-child td{border-bottom:0}
 .good{color:var(--good);font-weight:750}
 .bad{color:var(--bad);font-weight:750}
 .pending{color:var(--warn);font-weight:750}
-.answerline{display:grid;grid-template-columns:110px 1fr 150px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.answerline{display:grid;grid-template-columns:110px 1fr 170px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .category-row{display:grid;grid-template-columns:30px 1fr auto;gap:9px;align-items:center;margin:9px 0}
 .category-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--pear)}
 .category-row input[type=text]{min-width:0}
@@ -166,62 +166,28 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
 .owner-only-note{margin-top:12px}
 
 /* PODIUM Z POSTACIAMI */
-.podium-stage{
- position:relative;
- overflow:visible;
- padding-top:18px;
-}
+.podium-stage{position:relative;overflow:visible;padding-top:18px}
 .podium{
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:10px;
- align-items:end;
- margin:28px auto 25px;
- max-width:650px;
- position:relative;
- z-index:2;
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;align-items:end;margin:28px auto 25px;max-width:650px;
+ position:relative;z-index:2;
 }
-.podium-column{
- display:flex;
- flex-direction:column;
- align-items:center;
- min-width:0;
- text-align:center;
- position:relative;
-}
-.podium-meta{
- opacity:0;
- transform:translateY(12px);
- animation:metaReveal .5s ease-out forwards;
-}
+.podium-column{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center;position:relative}
+.podium-meta{opacity:0;transform:translateY(12px);animation:metaReveal .5s ease-out forwards}
 .place-3 .podium-meta{animation-delay:1.05s}
 .place-2 .podium-meta{animation-delay:1.95s}
 .place-1 .podium-meta{animation-delay:2.85s}
-@keyframes metaReveal{
- to{opacity:1;transform:translateY(0)}
-}
+@keyframes metaReveal{to{opacity:1;transform:translateY(0)}}
 .podium-name{font-weight:850;font-size:14px;overflow-wrap:anywhere;margin:4px 0 2px}
 .podium-score{font-size:14px;color:var(--pear);font-weight:900;margin-bottom:6px}
 
-/* HUMANOIDALNA POSTAĆ */
 .podium-character{
- position:relative;
- width:96px;
- height:128px;
- margin-bottom:-6px;
- z-index:3;
- opacity:0;
- transform:translateY(340px) scale(.86);
+ position:relative;width:96px;height:128px;margin-bottom:-6px;z-index:3;
+ opacity:0;transform:translateY(340px) scale(.86);
  animation:charRunUp 1.05s cubic-bezier(.18,.88,.3,1.12) forwards;
- will-change:transform,opacity;
- filter:drop-shadow(0 10px 14px #0006);
+ will-change:transform,opacity;filter:drop-shadow(0 10px 14px #0006);
 }
-.podium-column.place-1 .podium-character{
- width:114px;
- height:152px;
- margin-bottom:-7px;
- animation-delay:1.85s;
-}
+.podium-column.place-1 .podium-character{width:114px;height:152px;margin-bottom:-7px;animation-delay:1.85s}
 .podium-column.place-2 .podium-character{animation-delay:.95s}
 .podium-column.place-3 .podium-character{animation-delay:.1s}
 
@@ -236,10 +202,7 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
 }
 .podium-character svg{width:100%;height:100%;display:block;overflow:visible}
 
-.podium-character .char-inner{
- transform-origin:50% 95%;
- animation:charIdleBounce 2.2s ease-in-out infinite;
-}
+.podium-character .char-inner{transform-origin:50% 95%;animation:charIdleBounce 2.2s ease-in-out infinite}
 .place-3 .podium-character .char-inner{animation-delay:1.25s}
 .place-2 .podium-character .char-inner{animation-delay:2.15s}
 .place-1 .podium-character .char-inner{animation-delay:3.05s}
@@ -250,14 +213,8 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
  75%{transform:translateY(-4px) rotate(2deg)}
 }
 
-.podium-character .leg-left{
- transform-origin:42px 86px;
- animation:legSwingL .22s ease-in-out 4 alternate;
-}
-.podium-character .leg-right{
- transform-origin:58px 86px;
- animation:legSwingR .22s ease-in-out 4 alternate;
-}
+.podium-character .leg-left{transform-origin:42px 86px;animation:legSwingL .22s ease-in-out 4 alternate}
+.podium-character .leg-right{transform-origin:58px 86px;animation:legSwingR .22s ease-in-out 4 alternate}
 .place-3 .podium-character .leg-left,.place-3 .podium-character .leg-right{animation-delay:.1s}
 .place-2 .podium-character .leg-left,.place-2 .podium-character .leg-right{animation-delay:.95s}
 .place-1 .podium-character .leg-left,.place-1 .podium-character .leg-right{animation-delay:1.85s}
@@ -275,13 +232,11 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
  width:100%;display:flex;align-items:center;justify-content:center;
  border-radius:13px 13px 0 0;font-size:27px;font-weight:950;
  color:#fff;background:linear-gradient(145deg,#465879,#293954);
- border:1px solid #ffffff18;border-bottom:0;
- position:relative;z-index:2;
+ border:1px solid #ffffff18;border-bottom:0;position:relative;z-index:2;
 }
 .place-1 .podium-platform{height:115px;background:linear-gradient(145deg,#9b7c37,#5f4b2b);color:#ffe49a;box-shadow:0 0 30px #f5d46b28}
 .place-2 .podium-platform{height:82px;background:linear-gradient(145deg,#687b91,#3c5068);color:#e1eaf5}
 .place-3 .podium-platform{height:62px;background:linear-gradient(145deg,#95684a,#60432f);color:#ffd0a7}
-.podium-empty{font-size:12px;color:var(--muted);padding:10px}
 .final-list-title{text-align:left;margin:28px 0 12px}
 .final-list{background:#202e44;border:1px solid #ffffff12;border-radius:14px;overflow:hidden;position:relative;z-index:2}
 .final-list table{margin:0}
@@ -290,39 +245,14 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
 .final-list tr:last-child td{border-bottom:0}
 
 /* PEŁNOEKRANOWE KONFETTI NAD PODIUM */
-#confettiOverlay{
- position:fixed;
- inset:0;
- pointer-events:none;
- overflow:hidden;
- z-index:9999;
-}
-.confetti-piece{
- position:absolute;
- top:-40px;
- opacity:.9;
- will-change:transform,opacity;
- animation:confettiFall linear forwards;
-}
-.confetti-rect{
- border-radius:2px;
-}
-.confetti-emoji{
- line-height:1;
- filter:drop-shadow(0 2px 4px #0004);
-}
+#confettiOverlay{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+.confetti-piece{position:absolute;top:-40px;opacity:.9;will-change:transform,opacity;animation:confettiFall linear forwards}
+.confetti-rect{border-radius:2px}
+.confetti-emoji{line-height:1;filter:drop-shadow(0 2px 4px #0004)}
 @keyframes confettiFall{
- 0%{
-  transform:translate3d(0,-30px,0) rotate(0deg);
-  opacity:.95;
- }
- 75%{
-  opacity:.9;
- }
- 100%{
-  transform:translate3d(var(--drift,40px),112vh,0) rotate(var(--spin,720deg));
-  opacity:.15;
- }
+ 0%{transform:translate3d(0,-30px,0) rotate(0deg);opacity:.95}
+ 75%{opacity:.9}
+ 100%{transform:translate3d(var(--drift,40px),112vh,0) rotate(var(--spin,720deg));opacity:.15}
 }
 
 /* PRZERWA MIĘDZY RUNDAMI I MNOŻNIK */
@@ -805,8 +735,8 @@ function podiumCharacterHTML(avatar,place){
  </div>`;
 }
 
-/* SZYBKA WERYFIKACJA PAŃSTW I MIAST (KLUCZE PO norm()) */
-const knownPlaces={
+/* SŁOWNIKI PO norm() DLA DOMYŚLNYCH KATEGORII */
+const knownEntries={
  "Państwo":new Set([
   "afganistan","albania","algieria","andora","angola","antigua i barbuda","arabia saudyjska","argentyna","armenia","australia","austria","azerbejdzan",
   "bahamy","bahrajn","bangladesz","barbados","belgia","belize","benin","bhutan","bialorus","birma","mjanma","boliwia","bosnia i hercegowina","botswana","brazylia","brunei","bulgaria","burkina faso","burundi",
@@ -818,18 +748,14 @@ const knownPlaces={
   "indie","indonezja","irak","iran","irlandia","islandia","izrael",
   "jamajka","japonia","jemen","jordania",
   "kambodza","kamerun","kanada","katar","kazachstan","kenia","kirgistan","kiribati","kolumbia","komory","kongo","korea poludniowa","korea polnocna","kostaryka","kuba","kuwejt",
-  "laos","lesotho","liban","liberia","libia","liechtenstein","litwa","luksemburg",
-  "lotwa",
+  "laos","lesotho","liban","liberia","libia","liechtenstein","litwa","luksemburg","lotwa",
   "macedonia polnocna","madagaskar","malawi","malediwy","malezja","mali","malta","maroko","mauretania","mauritius","meksyk","mikronezja","moldawia","monako","mongolia","czarnogora","mozambik",
   "namibia","nauru","nepal","niderlandy","niemcy","niger","nigeria","nikaragua","norwegia","nowa zelandia",
-  "oman",
-  "pakistan","palau","panama","papua-nowa gwinea","paragwaj","peru","polska","portugalia",
-  "republika poludniowej afryki","republika srodkowoafrykanska","republika zielonego przyladka","rosja","rwanda",
-  "rumunia",
+  "oman","pakistan","palau","panama","papua-nowa gwinea","paragwaj","peru","polska","portugalia",
+  "republika poludniowej afryki","republika srodkowoafrykanska","republika zielonego przyladka","rosja","rwanda","rumunia",
   "saint kitts i nevis","saint lucia","saint vincent i grenadynki","salwador","samoa","san marino","senegal","serbia","seszele","sierra leone","singapur","slowacja","slowenia","somalia","sri lanka","stany zjednoczone","usa","sudan","sudan poludniowy","surinam","syria","szwajcaria","szwecja",
   "tadzykistan","tajlandia","tanzania","timor wschodni","togo","tonga","trynidad i tobago","tunezja","turcja","turkmenistan","tuvalu",
-  "uganda","ukraina","urugwaj","uzbekistan",
-  "vanuatu","watykan","wenezuela","wegry","wielka brytania","wietnam","wlochy","wybrzeze kosci sloniowej",
+  "uganda","ukraina","urugwaj","uzbekistan","vanuatu","watykan","wenezuela","wegry","wielka brytania","wietnam","wlochy","wybrzeze kosci sloniowej",
   "zambia","zimbabwe","zjednoczone emiraty arabskie"
  ]),
  "Miasto":new Set([
@@ -837,10 +763,50 @@ const knownPlaces={
   "berlin","paryz","londyn","madryt","rzym","wieden","praga","bratyslawa","budapeszt","amsterdam","bruksela","zurych","genewa","monachium","hamburg","frankfurt","mediolan","neapol","wenecja","barcelona","sewilla","walencja","lizbona","porto","ateny","sztokholm","oslo","kopenhaga","helsinki","dublin","edynburg","moskwa","kijow","lwow","wilno","ryga","tallinn","sofia","bukareszt","belgrad","zagrzeb","lublana","stambul","ankara",
   "nowy jork","los angeles","chicago","houston","phoenix","filadelfia","san antonio","san diego","dallas","san francisco","boston","seattle","miami","waszyngton","toronto","vancouver","montreal","meksyk","buenos aires","sao paulo","rio de janeiro","lima","bogota","santiago",
   "tokio","kioto","osaka","seul","pekin","szanghaj","hongkong","tajpej","bangkok","singapur","kuala lumpur","dzakarta","delhi","bombaj","dubaj","abu zabi","tel awiw","jerozolima","kair","casablanca","nairobi","kapsztad","sydney","melbourne","auckland"
+ ]),
+ "Imię":new Set([
+  "adam","adrian","agata","agnieszka","aleksander","aleksandra","alicja","amelia","andrzej","aneta","anna","antoni","arkadiusz","artur",
+  "bartlomiej","beata","bernard","blazej","bogdan","bozena","brygida","cezary","damian","daniel","dariusz","dawid","dominik","dominika","dorota",
+  "edward","elzbieta","emil","emilia","ewa","fabian","filip","franciszek","gabriela","grzegorz","halina","hanna","henryk","hubert",
+  "iga","igor","ilona","irena","ireneusz","iwona","izabela","jacek","jakub","jan","janina","jaroslaw","joanna","jola","jolanta","jonasz","jozef","julia","julian","justyna",
+  "kacper","kalina","kamil","kamila","karol","karolina","katarzyna","kazimierz","kinga","klaudia","konrad","krystian","krystyna","krzysztof",
+  "laura","lech","leszek","liliana","lucyna","ludwik","lukasz","maciej","magdalena","maja","maksymilian","malgorzata","marcel","marcin","marek","maria","mariusz","marlena","marta","martyna","mateusz","michal","mieczyslaw","mikolaj","milosz","milena","miriam","monika",
+  "natalia","natasza","nikodem","norbert","ola","olaf","olgierd","oliwia","oskar","patrycja","patryk","pawel","piotr","przemyslaw",
+  "radoslaw","rafal","remigiusz","renata","robert","roman","rozalia","ryszard","sebastian","slawomir","stanislaw","stefan","sylwia","szymon",
+  "tadeusz","teodor","teresa","tomasz","urszula","waldemar","wanda","weronika","wiktor","wiktoria","wioletta","witold","wojciech","zbigniew","zdzislaw","zenon","zofia","zuzanna"
+ ]),
+ "Zwierzę":new Set([
+  "albatros","aligator","alpaka","antylopa","borsuk","bóbr","bobr","chomik","delfin","dorsz","dzik","eagle","foka","gekon","gepard","goryl","hipopotam","hiena","iguan","jaguar","jeleń","jelen","jeż","jez","kangur","kameleon","kobra","koń","kon","kormoran","korsak","kRET","kret","krowa","kruk","kuna","lama","lemur","leopard","lew","lis","łoś","los","łabędź","labedz","łosoś","losos","małpa","malpa","mors","mrówka","mrowka","mucha","mysz","niedźwiedź","niedzwiedz","nosorożec","nosorozec","nutria","ocelot","orka","orzeł","orzel","osioł","osiol","owca","panda","pantera","paw","pelikan","pies","pingwin","pirania","pszczoła","pszczola","puma","rekin","renifer","rys","ryś","sarny","sarna","słoń","slon","sokół","sokol","sowa","struś","strus","szczur","szerszeń","szerszen","szop","świnka","swinka","tchórz","tchorz","tygrys","wałęsak","walesak","wąż","waz","wielbłąd","wielblad","wilk","wiewiórka","wiewiorka","zebra","żaba","zaba","żbik","zbik","żółw","zolw","żubr","zubr"
+ ]),
+ "Roślina":new Set([
+  "akacja","aloes","anyż","anyz","arbuz","astry","aster","azalia","babka","bagno","bawełna","bawelna","begonia","bez","bluszcz","brzoza","buk","cebula","chaber","chmiel","cis","cytryna","czosnek","dąb","dab","dynia","fiołek","fiolek","grab","groch","grusza","irys","jabłoń","jablon","jaśmin","jasmin","jeżyna","jezyna","jodła","jodla","kaktus","kasztan","klon","koniczyna","konwalia","koper","krokus","lawenda","leszczyna","lilia","lipa","mak","malina","marchew","mięta","mieta","migdałowiec","migdalowiec","mniszek","mszyca","nagietek","narcyz","nasturcja","niezapominajka","oliwka","orchidea","osika","paproć","paproc","piwonia","pokrzywa","porzeczka","powój","powoj","pszenica","róża","roza","rukola","rzodkiewka","seler","sosna","stokrotka","storczyk","słonecznik","slonecznik","świerk","swierk","tatarak","topola","truskawka","tulipan","tytoń","tyton","wiąz","wiaz","wierzba","winorośl","winorosl","wrzos","żywotnik","zywotnik"
+ ]),
+ "Zawód":new Set([
+  "aktor","aktorka","analityk","architekt","aptekarz","astronom","audytor","bankier","barista","barman","bibliotekarz","biolog","blacharz","bułkarz","bulkarz","chirurg","cukiernik","dekarz","dentysta","detektyw","diagnosta","dietetyk","dyplomata","dyrektor","dziennikarz","ekonomista","elektryk","energetyk","farmaceuta","fizjoterapeuta","florysta","fotograf","fryzjer","geodeta","górnik","gornik","grafik","historyk","hydraulik","informatyk","inzynier","inżynier","kasjer","kelner","kierowca","kowal","księgowy","ksiegowy","kucharz","kurier","lekarz","listonosz","logik","logistyk","makler","malarz","masażysta","masazysta","mechanik","muzyk","nauczyciel","notariusz","ogrodnik","okulista","operator","optyk","piekarz","pielęgniarz","pielegniarz","pilot","pisarz","policjant","polityk","położna","polozna","programista","projektant","psycholog","ratownik","recepcjonista","redaktor","reżyser","rezyser","rolnik","rzeźbiarz","rzezbiarz","sędzia","sedzia","serwisant","spawacz","stolarz","strażak","strazak","tapicer","tłumacz","tlumacz","tokarz","trener","weterynarz","windykator","zegarmistrz","zootechnik"
  ])
 };
 
-async function wikipediaPlaceCheck(category,answer,signal){
+async function wikidataIsVillage(answer,signal){
+ const label=String(answer).trim().replace(/\\/g,"\\\\").replace(/"/g,'\\"');
+ const query=`
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+ASK {
+ { ?item rdfs:label ?label } UNION { ?item skos:altLabel ?label }
+ FILTER(LANG(?label)="pl")
+ FILTER(LCASE(STR(?label))=LCASE("${label}"))
+ ?item wdt:P31/wdt:P279* wd:Q532 .
+}`;
+ const url="https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(query);
+ const res=await fetch(url,{headers:{Accept:"application/sparql-results+json"},signal});
+ if(!res.ok)return false;
+ const data=await res.json();
+ return !!data.boolean;
+}
+
+async function wikipediaCheck(category,answer,signal){
  const clean=String(answer).trim();
  if(!clean)return null;
  const q=encodeURIComponent(clean);
@@ -859,12 +825,32 @@ async function wikipediaPlaceCheck(category,answer,signal){
  const sum=await sumRes.json();
  const desc=norm(`${sum.description||""} ${sum.extract||""}`);
 
- if(category==="Państwo"){
-  if(/\b(panstwo|kraj|republika|krolestwo|sultanat|ksztalt ustrojowy|czlonek onz)\b/.test(desc))return "valid";
-  if(/\bmiasto\b/.test(desc)&&!/\bpanstwo\b/.test(desc))return "invalid";
- }
  if(category==="Miasto"){
-  if(/\b(miasto|stolica|gmina miejska|metropolia|osrodek administracyjny)\b/.test(desc))return "valid";
+  const isVillage=/\b(wies|wiejska|osada|przysiolek|solectwo|gmina wiejska)\b/.test(desc)
+   &&!/\b(miasto na prawach powiatu|miasto stołeczne|miasto stoleczne)\b/.test(desc);
+  if(isVillage)return {status:"invalid",reason:"village"};
+  if(/\b(miasto|stolica|gmina miejska|metropolia|osrodek administracyjny)\b/.test(desc))return {status:"valid",reason:""};
+  return null;
+ }
+ if(category==="Państwo"){
+  if(/\b(panstwo|kraj|republika|krolestwo|sultanat|ksztalt ustrojowy|czlonek onz)\b/.test(desc))return {status:"valid",reason:""};
+  return null;
+ }
+ if(category==="Imię"){
+  if(/\b(imie|imie meskie|imie zenskie)\b/.test(desc))return {status:"valid",reason:""};
+  return null;
+ }
+ if(category==="Zwierzę"){
+  if(/\b(ssak|ptak|gad|plaz|ryba|owad|bez kregowcow|zwierze|rodzaj ssakow|gatunek ptaka|gatunek ssaka)\b/.test(desc))return {status:"valid",reason:""};
+  return null;
+ }
+ if(category==="Roślina"){
+  if(/\b(roslina|gatunek rosliny|drzewo|krzew|bylina|kwiat|trawa|rodzaj roslin)\b/.test(desc))return {status:"valid",reason:""};
+  return null;
+ }
+ if(category==="Zawód"){
+  if(/\b(zawod|profesja|specjalnosc|rzemioslo|stanowisko)\b/.test(desc))return {status:"valid",reason:""};
+  return null;
  }
  return null;
 }
@@ -873,31 +859,43 @@ async function wikidataCheck(category,answer){
  const n=norm(answer);
  const key=category+"|"+n;
  if(validationCache.has(key))return validationCache.get(key);
- if(category==="Rzecz")return "review";
+ if(category==="Rzecz")return {status:"review",reason:"uncertain"};
 
- const knownSet=knownPlaces[category];
+ if(category==="Miasto"){
+  let timeout;
+  try{
+   const controller=new AbortController();
+   timeout=setTimeout(()=>controller.abort(),4000);
+   if(await wikidataIsVillage(answer,controller.signal)){
+    const res={status:"invalid",reason:"village"};
+    validationCache.set(key,res);
+    return res;
+   }
+  }catch(_){}
+  finally{clearTimeout(timeout);}
+ }
+
+ const knownSet=knownEntries[category];
  if(knownSet&&knownSet.has(n)){
-  validationCache.set(key,"valid");
-  return "valid";
+  const res={status:"valid",reason:""};
+  validationCache.set(key,res);
+  return res;
  }
 
  let timeout;
  try{
   const controller=new AbortController();
   timeout=setTimeout(()=>controller.abort(),4500);
-  const wikiVerdict=await wikipediaPlaceCheck(category,answer,controller.signal);
+  const wikiVerdict=await wikipediaCheck(category,answer,controller.signal);
   if(wikiVerdict){
    validationCache.set(key,wikiVerdict);
    return wikiVerdict;
   }
- }catch(_){
-  // fallback do Wikidaty
- }finally{
-  clearTimeout(timeout);
- }
+ }catch(_){}
+ finally{clearTimeout(timeout);}
 
  const ids=classIds[category];
- if(!ids)return "review";
+ if(!ids)return {status:"review",reason:"uncertain"};
 
  const label=String(answer).trim().replace(/\\/g,"\\\\").replace(/"/g,'\\"');
  const values=ids.map(id=>`{ ?item wdt:P31/wdt:P279* wd:${id} }`).join(" UNION ");
@@ -920,11 +918,11 @@ ASK {
   const response=await fetch(url,{headers:{Accept:"application/sparql-results+json"},signal:controller.signal});
   if(!response.ok)throw Error("Wikidata niedostępna");
   const data=await response.json();
-  const result=data.boolean?"valid":"review";
-  validationCache.set(key,result);
-  return result;
- }catch(e){
-  return "review";
+  const res=data.boolean?{status:"valid",reason:""}:{status:"review",reason:"uncertain"};
+  validationCache.set(key,res);
+  return res;
+ }catch(_){
+  return {status:"review",reason:"uncertain"};
  }finally{
   clearTimeout(timeout);
  }
@@ -998,8 +996,6 @@ function rankingHTML(){
  <td class="score">${item.score}</td></tr>`).join("")}</tbody></table>`;
 }
 
-/* KOŃCOWE PODIUM */
-
 function finalRankingHTML(){
  const ranking=sortedRanking();
  if(!ranking.length)return '<p class="muted">Brak wyników do wyświetlenia.</p>';
@@ -1048,8 +1044,6 @@ function finalRankingHTML(){
 
  return podium+list;
 }
-
-/* EDYTOR KATEGORII – TYLKO TWÓRCA POKOJU */
 
 function renderCategoryEditor(){
  if(roomData.status!=="lobby"||!isOwner())return;
@@ -1275,15 +1269,15 @@ async function validateSubmission(data,letter,cats){
  await Promise.all(cats.map(async cat=>{
   const answer=data[cat]?.text||"";
   if(!answer){
-   data[cat]={text:"",status:"invalid",reason:"empty"};
+   data[cat]={text:"",status:"review",reason:"empty"};
    return;
   }
   if(!norm(answer).startsWith(norm(letter))){
-   data[cat]={text:answer,status:"invalid",reason:"letter"};
+   data[cat]={text:answer,status:"review",reason:"letter"};
    return;
   }
   const verdict=await wikidataCheck(cat,answer);
-  data[cat]={text:answer,status:verdict,reason:verdict==="review"?"uncertain":""};
+  data[cat]={text:answer,status:verdict.status,reason:verdict.reason||""};
  }));
  return data;
 }
@@ -1460,7 +1454,7 @@ function renderReview(){
     const rejected=counts.no>=threshold;
     const label=!answer.text?"Brak":
      status==="valid"?"Potwierdzona":
-     status==="invalid"?"Niepoprawna":
+     status==="invalid"?(answer.reason==="village"?"Odrzucona (wieś)":"Niepoprawna"):
      approved?"Zatwierdzona głosami":
      rejected?"Odrzucona głosami":`Do oceny · 👍 ${counts.yes} / 👎 ${counts.no}`;
     const cls=status==="valid"||approved?"good":status==="invalid"||rejected?"bad":"pending";
@@ -1564,16 +1558,12 @@ $("newGameBtn").onclick=async()=>{
  });
 };
 
-/* ROZWIJANE OPCJE */
-
 $("optionsToggle").onclick=()=>{
  const panel=$("optionsPanel");
  const opening=panel.classList.contains("hidden");
  panel.classList.toggle("hidden",!opening);
  $("optionsToggle").setAttribute("aria-expanded",String(opening));
 };
-
-/* OBSŁUGA EDYTORA KATEGORII */
 
 $("categoryList").addEventListener("input",e=>{
  if(roomData.status!=="lobby"||!isOwner())return;
