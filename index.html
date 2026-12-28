@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pl">
 <head>
@@ -132,7 +133,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 
 <div id="categoryEditor" style="margin-top:18px">
 <h2>Kategorie w grze</h2>
-<p class="muted">Możesz zmieniać nazwy kategorii, wyłączać je i dodawać własne.</p>
+<p class="muted">Każdy gracz może zmieniać nazwy kategorii, wyłączać je i dodawać własne. Zmiany są wspólne dla wszystkich.</p>
 <div id="categoryList"></div>
 <div class="row" style="margin-top:12px">
 <input id="newCategory" maxlength="30" placeholder="Wpisz własną kategorię">
@@ -147,7 +148,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 <div id="categoryReadOnlyList"></div>
 </div>
 
-<p class="muted" style="margin-top:16px">Ustawienia może zmieniać twórca pokoju. Po rozpoczęciu gry kategorie zostaną zablokowane.</p>
+<p class="muted" style="margin-top:16px">Każdy gracz może edytować kategorie przed rozpoczęciem gry. Po rozpoczęciu gry zostaną zablokowane. Liczbę rund, czas i rozpoczęcie gry kontroluje twórca pokoju.</p>
 <button id="startBtn">Rozpocznij grę</button>
 </div>
 
@@ -483,9 +484,11 @@ ${Object.entries(scores)
 
 }
 
+/* EDYTOR KATEGORII – DOSTĘPNY DLA KAŻDEGO GRACZA W LOBBY */
+
 function renderCategoryEditor(){
 
-if(!isOwner())return;
+if(roomData.status!=="lobby")return;
 
 if(!categoryDirty){
 
@@ -526,7 +529,7 @@ $("roomTitle").textContent=roomId;
 $("playerCount").textContent=`${playerList().length}/10 graczy`;
 
 $("ownerInfo").textContent=owner
-?"Jesteś twórcą pokoju. Możesz edytować ustawienia."
+?"Jesteś twórcą pokoju."
 :`Twórca pokoju: ${roomData.players[roomData.owner]?.name||"Gracz"}`;
 
 $("playersList").innerHTML=playerList().map(p=>`
@@ -543,20 +546,11 @@ $("roundSeconds").value=String(settings.seconds||90);
 $("roundCount").disabled=!owner;
 $("roundSeconds").disabled=!owner;
 
-$("categoryEditor").classList.toggle("hidden",!owner);
-$("categoryReadOnly").classList.toggle("hidden",owner);
-
-if(owner){
+/* Każdy gracz widzi edytor kategorii w lobby. */
+$("categoryEditor").classList.remove("hidden");
+$("categoryReadOnly").classList.add("hidden");
 
 renderCategoryEditor();
-
-}else{
-
-$("categoryReadOnlyList").innerHTML=configuredCategories(settings)
-.map(cat=>`<span class="pill" style="margin:4px">${esc(cat)}</span>`)
-.join("");
-
-}
 
 $("startBtn").disabled=!owner||playerList().length<2||configuredCategories(settings).length===0;
 
@@ -1262,7 +1256,11 @@ closingBy:null
 
 };
 
+/* Obsługa edytora kategorii */
+
 $("categoryList").addEventListener("input",e=>{
+
+if(roomData.status!=="lobby")return;
 
 const nameIndex=e.target.dataset.catName;
 const enabledIndex=e.target.dataset.catEnabled;
@@ -1285,6 +1283,8 @@ categoryDirty=true;
 
 $("categoryList").addEventListener("click",e=>{
 
+if(roomData.status!=="lobby")return;
+
 const index=e.target.dataset.catRemove;
 
 if(index===undefined)return;
@@ -1296,6 +1296,8 @@ renderCategoryEditor();
 });
 
 $("addCategoryBtn").onclick=()=>{
+
+if(roomData.status!=="lobby")return;
 
 const name=$("newCategory").value.trim();
 
@@ -1339,7 +1341,7 @@ renderCategoryEditor();
 
 $("saveCategoriesBtn").onclick=async()=>{
 
-if(!isOwner()||roomData.status!=="lobby")return;
+if(roomData.status!=="lobby")return;
 
 const names=categoryDraft.map(c=>c.name.trim());
 
