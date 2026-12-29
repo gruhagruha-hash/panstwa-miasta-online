@@ -125,11 +125,43 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
 .hero .muted{max-width:440px;font-size:14px}
 .section-label{color:var(--pear);font-size:11px;letter-spacing:1.3px;font-weight:850;text-transform:uppercase;margin-bottom:9px}
 
-/* GRA */
-.game-top{display:flex;justify-content:space-between;align-items:center;gap:15px}
-.letter-panel{position:relative;overflow:hidden;margin-top:16px;padding:12px;border-radius:18px;background:linear-gradient(135deg,#273854,#30305a);border:1px solid #ffffff12}
+/* GRA – TŁO ŚWIATA I GRUSZKA-MYŚLICIEL */
+#game{position:relative}
+.world-backdrop{
+ position:relative;overflow:hidden;
+ background:
+  radial-gradient(circle at 86% 24%,#5e9cff24 0,transparent 34%),
+  radial-gradient(circle at 14% 78%,#b8e65c17 0,transparent 32%),
+  repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 44px),
+  repeating-linear-gradient(90deg,#ffffff06 0 1px,transparent 1px 44px),
+  linear-gradient(145deg,#19283f,#162134 62%,#1b2940);
+ border-color:#74a4e833;
+}
+.world-globe{
+ position:absolute;right:-42px;top:-42px;width:210px;height:210px;
+ opacity:.18;pointer-events:none;animation:globeSpin 38s linear infinite;
+}
+@keyframes globeSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.game-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.letter-panel{position:relative;z-index:1;overflow:hidden;margin-top:16px;padding:12px;border-radius:18px;background:linear-gradient(135deg,#273854,#30305a);border:1px solid #ffffff12}
 .letter-panel:after{content:"";position:absolute;width:140px;height:140px;border-radius:50%;background:#b8e65c0d;right:-35px;top:-60px}
-.answer-card{border-color:#b8e65c2a}
+#earlyTimerInfo{position:relative;z-index:1;color:var(--pear)}
+
+.answer-stage{position:relative;padding-top:46px;margin-bottom:17px}
+.peeking-pear{
+ position:absolute;top:-12px;right:24px;width:116px;height:106px;
+ z-index:1;pointer-events:none;
+ filter:drop-shadow(0 6px 10px #0005);
+ animation:pearPeek 3.4s ease-in-out infinite;
+}
+@keyframes pearPeek{
+ 0%,100%{transform:translateY(14px) rotate(-2deg)}
+ 50%{transform:translateY(-2px) rotate(2deg)}
+}
+.thinking-dots{animation:dotsPulse 1.6s ease-in-out infinite}
+@keyframes dotsPulse{0%,100%{opacity:.35}50%{opacity:1}}
+
+.answer-card{position:relative;z-index:2;margin-bottom:0;border-color:#b8e65c3b;background:linear-gradient(150deg,#1d2d45,#182336)}
 .player-card{background:#202e44;border:1px solid #ffffff12;border-radius:14px;padding:14px;display:flex;align-items:center;gap:10px}
 .player-avatar{display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;border-radius:13px;background:#35435c;font-size:25px}
 .player-name{font-weight:750}
@@ -151,7 +183,6 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
 #reviewAnswers button{font-size:13px;padding:10px}
 #categoryMsg{margin-top:9px}
 #filledCount{margin-left:auto}
-#earlyTimerInfo{color:var(--pear)}
 #roundBadge{margin-bottom:8px}
 
 /* OPCJE */
@@ -275,6 +306,7 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
  .pear-mascot{width:112px}
  .pear-mascot:nth-child(2){width:96px}
  .pear-mascot:nth-child(3){width:84px}
+ .peeking-pear{width:96px;height:88px;right:12px;top:-4px}
  .row>*{min-width:100%}
  .game-top{align-items:flex-start}
  .timer{font-size:25px}
@@ -489,7 +521,14 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
 </section>
 
 <section id="game" class="hidden">
- <div class="card">
+ <div class="card world-backdrop">
+  <svg class="world-globe" viewBox="0 0 200 200" aria-hidden="true">
+   <circle cx="100" cy="100" r="88" fill="none" stroke="#9ec5ff" stroke-width="2.5"/>
+   <ellipse cx="100" cy="100" rx="52" ry="88" fill="none" stroke="#9ec5ff" stroke-width="1.8"/>
+   <ellipse cx="100" cy="100" rx="88" ry="44" fill="none" stroke="#9ec5ff" stroke-width="1.8"/>
+   <line x1="12" y1="100" x2="188" y2="100" stroke="#9ec5ff" stroke-width="1.6"/>
+   <line x1="100" y1="12" x2="100" y2="188" stroke="#9ec5ff" stroke-width="1.6"/>
+  </svg>
   <div class="game-top">
    <div><span class="pill" id="roundBadge">RUNDA 1/10</span><h1>Wpisz odpowiedzi</h1></div>
    <div><div class="timer" id="timer">01:30</div><div class="muted" style="text-align:center">pozostały czas</div></div>
@@ -501,14 +540,30 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
   <p id="earlyTimerInfo" class="muted" style="text-align:center"></p>
  </div>
 
- <div class="card answer-card">
-  <div class="row"><h2 style="flex:2">🍐 Twoja karta odpowiedzi</h2><span class="pill" id="filledCount">0/7</span></div>
-  <form id="answerForm">
-   <div id="answerFields" class="grid"></div>
-   <p class="muted">Odpowiedzi są ukryte do końca rundy. Niejednoznaczne odpowiedzi mogą wymagać oceny graczy.</p>
-   <button id="submitBtn" type="submit">Zatwierdź odpowiedzi</button>
-  </form>
-  <p id="submittedMsg" class="good hidden">Odpowiedzi zapisane.</p>
+ <div class="answer-stage">
+  <svg class="peeking-pear" viewBox="0 0 140 120" role="img" aria-label="Zamyślona gruszka wychylająca się zza pól odpowiedzi">
+   <rect x="86" y="4" width="44" height="28" rx="13" fill="#293954" stroke="#b8e65c88" stroke-width="1.6"/>
+   <circle cx="100" cy="18" r="2.6" fill="#b8e65c" class="thinking-dots"/>
+   <circle cx="108" cy="18" r="2.6" fill="#b8e65c" class="thinking-dots"/>
+   <circle cx="116" cy="18" r="2.6" fill="#b8e65c" class="thinking-dots"/>
+   <path d="M56 18 C52 7 60 3 68 3 C63 10 65 15 56 18Z" fill="#6a9c35"/>
+   <path d="M55 20 C36 22 30 39 28 58 C24 79 18 96 22 118 L92 118 C95 95 85 77 81 58 C78 37 73 20 55 20Z" fill="#b9e65d" stroke="#8cbd3e" stroke-width="2.5"/>
+   <ellipse cx="46" cy="54" rx="4" ry="6" fill="#263044"/>
+   <ellipse cx="68" cy="54" rx="4" ry="6" fill="#263044"/>
+   <path d="M64 46 L73 43" stroke="#263044" stroke-width="2.5" stroke-linecap="round"/>
+   <path d="M50 69 Q57 65 64 70" fill="none" stroke="#263044" stroke-width="3" stroke-linecap="round"/>
+   <path d="M74 68 Q66 76 62 72" fill="none" stroke="#8cbd3e" stroke-width="8" stroke-linecap="round"/>
+  </svg>
+
+  <div class="card answer-card">
+   <div class="row"><h2 style="flex:2">🍐 Twoja karta odpowiedzi</h2><span class="pill" id="filledCount">0/7</span></div>
+   <form id="answerForm">
+    <div id="answerFields" class="grid"></div>
+    <p class="muted">Odpowiedzi są ukryte do końca rundy. Niejednoznaczne odpowiedzi mogą wymagać oceny graczy.</p>
+    <button id="submitBtn" type="submit">Zatwierdź odpowiedzi</button>
+   </form>
+   <p id="submittedMsg" class="good hidden">Odpowiedzi zapisane.</p>
+  </div>
  </div>
 
  <div class="card">
@@ -776,13 +831,13 @@ const knownEntries={
   "tadeusz","teodor","teresa","tomasz","urszula","waldemar","wanda","weronika","wiktor","wiktoria","wioletta","witold","wojciech","zbigniew","zdzislaw","zenon","zofia","zuzanna"
  ]),
  "Zwierzę":new Set([
-  "albatros","aligator","alpaka","antylopa","borsuk","bóbr","bobr","chomik","delfin","dorsz","dzik","eagle","foka","gekon","gepard","goryl","hipopotam","hiena","iguan","jaguar","jeleń","jelen","jeż","jez","kangur","kameleon","kobra","koń","kon","kormoran","korsak","kRET","kret","krowa","kruk","kuna","lama","lemur","leopard","lew","lis","łoś","los","łabędź","labedz","łosoś","losos","małpa","malpa","mors","mrówka","mrowka","mucha","mysz","niedźwiedź","niedzwiedz","nosorożec","nosorozec","nutria","ocelot","orka","orzeł","orzel","osioł","osiol","owca","panda","pantera","paw","pelikan","pies","pingwin","pirania","pszczoła","pszczola","puma","rekin","renifer","rys","ryś","sarny","sarna","słoń","slon","sokół","sokol","sowa","struś","strus","szczur","szerszeń","szerszen","szop","świnka","swinka","tchórz","tchorz","tygrys","wałęsak","walesak","wąż","waz","wielbłąd","wielblad","wilk","wiewiórka","wiewiorka","zebra","żaba","zaba","żbik","zbik","żółw","zolw","żubr","zubr"
+  "albatros","aligator","alpaka","antylopa","borsuk","bobr","chomik","delfin","dorsz","dzik","foka","gekon","gepard","goryl","hipopotam","hiena","iguan","jaguar","jelen","jez","kangur","kameleon","kobra","kon","kormoran","korsak","kret","krowa","kruk","kuna","lama","lemur","leopard","lew","lis","los","labedz","losos","malpa","mors","mrowka","mucha","mysz","niedzwiedz","nosorozec","nutria","ocelot","orka","orzel","osiol","owca","panda","pantera","paw","pelikan","pies","pingwin","pirania","pszczola","puma","rekin","renifer","rys","sarna","slon","sokol","sowa","strus","szczur","szerszen","szop","swinka","tchorz","tygrys","walesak","waz","wielblad","wilk","wiewiorka","zebra","zaba","zbik","zolw","zubr"
  ]),
  "Roślina":new Set([
-  "akacja","aloes","anyż","anyz","arbuz","astry","aster","azalia","babka","bagno","bawełna","bawelna","begonia","bez","bluszcz","brzoza","buk","cebula","chaber","chmiel","cis","cytryna","czosnek","dąb","dab","dynia","fiołek","fiolek","grab","groch","grusza","irys","jabłoń","jablon","jaśmin","jasmin","jeżyna","jezyna","jodła","jodla","kaktus","kasztan","klon","koniczyna","konwalia","koper","krokus","lawenda","leszczyna","lilia","lipa","mak","malina","marchew","mięta","mieta","migdałowiec","migdalowiec","mniszek","mszyca","nagietek","narcyz","nasturcja","niezapominajka","oliwka","orchidea","osika","paproć","paproc","piwonia","pokrzywa","porzeczka","powój","powoj","pszenica","róża","roza","rukola","rzodkiewka","seler","sosna","stokrotka","storczyk","słonecznik","slonecznik","świerk","swierk","tatarak","topola","truskawka","tulipan","tytoń","tyton","wiąz","wiaz","wierzba","winorośl","winorosl","wrzos","żywotnik","zywotnik"
+  "akacja","aloes","anyz","arbuz","astry","aster","azalia","babka","bagno","bawelna","begonia","bez","bluszcz","brzoza","buk","cebula","chaber","chmiel","cis","cytryna","czosnek","dab","dynia","fiolek","grab","groch","grusza","irys","jablon","jasmin","jezyna","jodla","kaktus","kasztan","klon","koniczyna","konwalia","koper","krokus","lawenda","leszczyna","lilia","lipa","mak","malina","marchew","mieta","migdalowiec","mniszek","mszyca","nagietek","narcyz","nasturcja","niezapominajka","oliwka","orchidea","osika","paproc","piwonia","pokrzywa","porzeczka","powoj","pszenica","roza","rukola","rzodkiewka","seler","sosna","stokrotka","storczyk","slonecznik","swierk","tatarak","topola","truskawka","tulipan","tyton","wiaz","wierzba","winorosl","wrzos","zywotnik"
  ]),
  "Zawód":new Set([
-  "aktor","aktorka","analityk","architekt","aptekarz","astronom","audytor","bankier","barista","barman","bibliotekarz","biolog","blacharz","bułkarz","bulkarz","chirurg","cukiernik","dekarz","dentysta","detektyw","diagnosta","dietetyk","dyplomata","dyrektor","dziennikarz","ekonomista","elektryk","energetyk","farmaceuta","fizjoterapeuta","florysta","fotograf","fryzjer","geodeta","górnik","gornik","grafik","historyk","hydraulik","informatyk","inzynier","inżynier","kasjer","kelner","kierowca","kowal","księgowy","ksiegowy","kucharz","kurier","lekarz","listonosz","logik","logistyk","makler","malarz","masażysta","masazysta","mechanik","muzyk","nauczyciel","notariusz","ogrodnik","okulista","operator","optyk","piekarz","pielęgniarz","pielegniarz","pilot","pisarz","policjant","polityk","położna","polozna","programista","projektant","psycholog","ratownik","recepcjonista","redaktor","reżyser","rezyser","rolnik","rzeźbiarz","rzezbiarz","sędzia","sedzia","serwisant","spawacz","stolarz","strażak","strazak","tapicer","tłumacz","tlumacz","tokarz","trener","weterynarz","windykator","zegarmistrz","zootechnik"
+  "aktor","aktorka","analityk","architekt","aptekarz","astronom","audytor","bankier","barista","barman","bibliotekarz","biolog","blacharz","bulkarz","chirurg","cukiernik","dekarz","dentysta","detektyw","diagnosta","dietetyk","dyplomata","dyrektor","dziennikarz","ekonomista","elektryk","energetyk","farmaceuta","fizjoterapeuta","florysta","fotograf","fryzjer","geodeta","gornik","grafik","historyk","hydraulik","informatyk","inzynier","kasjer","kelner","kierowca","kowal","ksiegowy","kucharz","kurier","lekarz","listonosz","logik","logistyk","makler","malarz","masazysta","mechanik","muzyk","nauczyciel","notariusz","ogrodnik","okulista","operator","optyk","piekarz","pielegniarz","pilot","pisarz","policjant","polityk","polozna","programista","projektant","psycholog","ratownik","recepcjonista","redaktor","rezyser","rolnik","rzezbiarz","sedzia","serwisant","spawacz","stolarz","strazak","tapicer","tlumacz","tokarz","trener","weterynarz","windykator","zegarmistrz","zootechnik"
  ])
 };
 
@@ -827,7 +882,7 @@ async function wikipediaCheck(category,answer,signal){
 
  if(category==="Miasto"){
   const isVillage=/\b(wies|wiejska|osada|przysiolek|solectwo|gmina wiejska)\b/.test(desc)
-   &&!/\b(miasto na prawach powiatu|miasto stołeczne|miasto stoleczne)\b/.test(desc);
+   &&!/\b(miasto na prawach powiatu|miasto stoleczne)\b/.test(desc);
   if(isVillage)return {status:"invalid",reason:"village"};
   if(/\b(miasto|stolica|gmina miejska|metropolia|osrodek administracyjny)\b/.test(desc))return {status:"valid",reason:""};
   return null;
