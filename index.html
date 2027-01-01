@@ -98,13 +98,12 @@ tr:last-child td{border-bottom:0}
 .good{color:var(--good);font-weight:750}
 .bad{color:var(--bad);font-weight:750}
 .pending{color:var(--warn);font-weight:750}
-.answerline{display:grid;grid-template-columns:110px 1fr 170px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.answerline{display:grid;grid-template-columns:110px 1fr 190px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .category-row{display:grid;grid-template-columns:30px 1fr auto;gap:9px;align-items:center;margin:9px 0}
 .category-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--pear)}
 .category-row input[type=text]{min-width:0}
 footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
 
-/* EKRAN STARTOWY */
 .hero{
  position:relative;overflow:hidden;display:grid;grid-template-columns:1.15fr .85fr;
  gap:15px;align-items:center;min-height:245px;
@@ -125,7 +124,6 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
 .hero .muted{max-width:440px;font-size:14px}
 .section-label{color:var(--pear);font-size:11px;letter-spacing:1.3px;font-weight:850;text-transform:uppercase;margin-bottom:9px}
 
-/* GRA – TŁO ŚWIATA I GRUSZKA-MYŚLICIEL */
 #game{position:relative}
 .world-backdrop{
  position:relative;overflow:hidden;
@@ -176,8 +174,7 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
 #submittedMsg{margin-top:12px}
 #submitBtn{width:100%;margin-top:8px;padding:15px}
 #startBtn,#nextBtn,#newGameBtn{margin-top:14px}
-#startBtn{width:100%;padding:15px}
-#nextBtn,#newGameBtn{width:100%;padding:15px}
+#startBtn,#nextBtn,#newGameBtn{width:100%;padding:15px}
 #copyBtn,#leaveBtn{font-size:13px}
 #reviewAnswers .row>*{min-width:0}
 #reviewAnswers button{font-size:13px;padding:10px}
@@ -185,7 +182,6 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
 #filledCount{margin-left:auto}
 #roundBadge{margin-bottom:8px}
 
-/* OPCJE */
 .options-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:15px 17px;margin-top:4px}
 .options-toggle .arrow{font-size:18px;transition:transform .2s}
 .options-toggle[aria-expanded="true"] .arrow{transform:rotate(180deg)}
@@ -196,7 +192,6 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
 .category-readonly-item{padding:9px 12px;margin:6px 5px 0 0;display:inline-flex;background:#202e44;border:1px solid #ffffff12;border-radius:10px;font-size:13px}
 .owner-only-note{margin-top:12px}
 
-/* PODIUM Z POSTACIAMI */
 .podium-stage{position:relative;overflow:visible;padding-top:18px}
 .podium{
  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
@@ -275,7 +270,6 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
 .final-list td:last-child{color:var(--pear);font-weight:900}
 .final-list tr:last-child td{border-bottom:0}
 
-/* PEŁNOEKRANOWE KONFETTI NAD PODIUM */
 #confettiOverlay{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
 .confetti-piece{position:absolute;top:-40px;opacity:.9;will-change:transform,opacity;animation:confettiFall linear forwards}
 .confetti-rect{border-radius:2px}
@@ -286,7 +280,6 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
  100%{transform:translate3d(var(--drift,40px),112vh,0) rotate(var(--spin,720deg));opacity:.15}
 }
 
-/* PRZERWA MIĘDZY RUNDAMI I MNOŻNIK */
 .intermission-card{text-align:center;position:relative;overflow:hidden}
 .intermission-clock{font-size:clamp(54px,12vw,82px);font-weight:950;line-height:1.1;color:var(--pear);font-variant-numeric:tabular-nums;text-shadow:0 0 30px #b8e65c35;margin:14px 0}
 .multiplier-button{font-size:18px;padding:17px 24px;min-width:min(100%,260px);background:linear-gradient(110deg,#b78b36,#e2b84f);color:#241b0b;border:1px solid #ffe39a;box-shadow:0 8px 24px #d5a83b35}
@@ -537,6 +530,9 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
    <div class="bigletter" id="letter">A</div>
    <div class="muted" style="text-align:center">Wszystkie odpowiedzi muszą zaczynać się na tę literę.</div>
   </div>
+  <div class="row" style="margin-top:12px">
+   <button type="button" id="resetRoundBtn" class="secondary hidden">🔄 Reset rundy (nowa litera i czas)</button>
+  </div>
   <p id="earlyTimerInfo" class="muted" style="text-align:center"></p>
  </div>
 
@@ -579,12 +575,18 @@ footer{color:#77859d;font-size:12px;text-align:center;padding:25px}
   <span class="pill">PODSUMOWANIE RUNDY</span>
   <h1 id="reviewTitle">Runda zakończona</h1>
   <p class="muted">Przy odpowiedziach „Do oceny” zagłosuj, czy pasują do kategorii. Nie możesz głosować na własną odpowiedź.</p>
+  <div id="reviewVerifyBanner" class="notice hidden" style="margin-bottom:12px"></div>
   <div id="reviewAnswers"></div>
  </div>
  <div class="card">
   <h2>🏆 Ranking po rundzie</h2>
   <div id="reviewRanking"></div>
+  <div class="row" style="margin-top:12px">
+   <button type="button" id="reviewResetRoundBtn" class="secondary hidden">🔄 Reset rundy (nowa litera)</button>
+  </div>
   <button id="nextBtn">Przejdź dalej</button>
+  <button type="button" id="forceNextBtn" class="danger hidden" style="margin-top:8px;width:100%">Przejdź dalej mimo brakujących głosów</button>
+  <p id="nextWaitInfo" class="muted hidden" style="margin-top:10px;text-align:center">Tylko twórca pokoju może zweryfikować głosy i przejść do następnej rundy.</p>
  </div>
 </section>
 
@@ -629,6 +631,7 @@ const $=id=>document.getElementById(id);
 
 const defaultCategories=["Państwo","Miasto","Imię","Zwierzę","Roślina","Rzecz","Zawód"];
 const letters=[..."ABCDEFGHIJKLMNOPRSTUWZ"];
+const LETTER_HISTORY_KEY="pm_used_letters_history_v1";
 
 const classIds={
  "Państwo":["Q6256","Q3624078"],
@@ -680,14 +683,45 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 
-const shuffleLetters=()=>{
- const a=[...letters];
- for(let i=a.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
-  [a[i],a[j]]=[a[j],a[i]];
+/* HISTORIA LITER MIĘDZY GRAMI */
+function readLetterHistory(){
+ try{
+  const parsed=JSON.parse(localStorage.getItem(LETTER_HISTORY_KEY)||"[]");
+  return Array.isArray(parsed)?parsed.filter(l=>letters.includes(l)):[];
+ }catch(_){
+  return [];
  }
- return a;
-};
+}
+
+function writeLetterHistory(arr){
+ try{
+  localStorage.setItem(LETTER_HISTORY_KEY,JSON.stringify(arr.slice(-letters.length*2)));
+ }catch(_){}
+}
+
+function recordUsedLetters(used){
+ const hist=readLetterHistory();
+ used.forEach(l=>{
+  if(letters.includes(l)&&!hist.includes(l))hist.push(l);
+ });
+ writeLetterHistory(hist);
+}
+
+function buildLetterPool(excludeSet=new Set()){
+ const hist=readLetterHistory();
+ const fresh=letters.filter(l=>!hist.includes(l)&&!excludeSet.has(l));
+ const fallback=letters.filter(l=>!excludeSet.has(l));
+ const base=fresh.length>=4?fresh:(fallback.length?fallback:[...letters]);
+ const pool=[...base];
+ for(let i=pool.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [pool[i],pool[j]]=[pool[j],pool[i]];
+ }
+ if(hist.length>=letters.length-2){
+  writeLetterHistory([...excludeSet]);
+ }
+ return pool;
+}
 
 const playerList=()=>Object.values(roomData.players||{});
 const currentRound=()=>roomData.rounds?.[roomData.currentRound]||null;
@@ -709,7 +743,7 @@ function allPlayersSubmitted(round,players){
  return ids.length>0&&ids.every(id=>!!round?.submitted?.[id]);
 }
 
-/* KONFETTI NA CAŁYM EKRANIE */
+/* KONFETTI */
 function spawnConfettiBurst(count=65){
  const layer=$("confettiOverlay");
  if(!layer)return;
@@ -756,7 +790,6 @@ function stopConfetti(){
  if(layer)layer.innerHTML="";
 }
 
-/* HUMANOIDALNA POSTAĆ Z GŁOWĄ WYBRANEGO AWATARA */
 function podiumCharacterHTML(avatar,place){
  const safeAvatar=avatar||"🐼";
  const t=avatarThemes[safeAvatar]||avatarThemes["🐼"];
@@ -790,7 +823,7 @@ function podiumCharacterHTML(avatar,place){
  </div>`;
 }
 
-/* SŁOWNIKI PO norm() DLA DOMYŚLNYCH KATEGORII */
+/* SŁOWNIKI PO norm() */
 const knownEntries={
  "Państwo":new Set([
   "afganistan","albania","algieria","andora","angola","antigua i barbuda","arabia saudyjska","argentyna","armenia","australia","austria","azerbejdzan",
@@ -841,6 +874,15 @@ const knownEntries={
  ])
 };
 
+function isInvalidSingleLetterOrGarbage(answer){
+ const raw=String(answer??"").trim();
+ const n=norm(raw);
+ const lettersOnly=n.replace(/[^a-z0-9]/g,"");
+ if(lettersOnly.length<2)return true;
+ if(/^([a-z])\1+$/.test(lettersOnly))return true;
+ return false;
+}
+
 async function wikidataIsVillage(answer,signal){
  const label=String(answer).trim().replace(/\\/g,"\\\\").replace(/"/g,'\\"');
  const query=`
@@ -863,7 +905,7 @@ ASK {
 
 async function wikipediaCheck(category,answer,signal){
  const clean=String(answer).trim();
- if(!clean)return null;
+ if(!clean||isInvalidSingleLetterOrGarbage(clean))return {status:"invalid",reason:"short"};
  const q=encodeURIComponent(clean);
  const url=`https://pl.wikipedia.org/w/api.php?action=query&list=search&srsearch=${q}&srlimit=3&format=json&origin=*`;
  const res=await fetch(url,{signal});
@@ -873,6 +915,7 @@ async function wikipediaCheck(category,answer,signal){
  const targetNorm=norm(clean);
  const match=hits.find(h=>norm(h.title)===targetNorm)||hits[0];
  if(!match)return null;
+ if(norm(match.title).replace(/[^a-z0-9]/g,"").length<2)return {status:"invalid",reason:"short"};
 
  const sumUrl=`https://pl.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(match.title)}`;
  const sumRes=await fetch(sumUrl,{signal});
@@ -911,7 +954,11 @@ async function wikipediaCheck(category,answer,signal){
 }
 
 async function wikidataCheck(category,answer){
- const n=norm(answer);
+ const clean=String(answer??"").trim();
+ if(isInvalidSingleLetterOrGarbage(clean)){
+  return {status:"invalid",reason:"short"};
+ }
+ const n=norm(clean);
  const key=category+"|"+n;
  if(validationCache.has(key))return validationCache.get(key);
  if(category==="Rzecz")return {status:"review",reason:"uncertain"};
@@ -921,7 +968,7 @@ async function wikidataCheck(category,answer){
   try{
    const controller=new AbortController();
    timeout=setTimeout(()=>controller.abort(),4000);
-   if(await wikidataIsVillage(answer,controller.signal)){
+   if(await wikidataIsVillage(clean,controller.signal)){
     const res={status:"invalid",reason:"village"};
     validationCache.set(key,res);
     return res;
@@ -941,7 +988,7 @@ async function wikidataCheck(category,answer){
  try{
   const controller=new AbortController();
   timeout=setTimeout(()=>controller.abort(),4500);
-  const wikiVerdict=await wikipediaCheck(category,answer,controller.signal);
+  const wikiVerdict=await wikipediaCheck(category,clean,controller.signal);
   if(wikiVerdict){
    validationCache.set(key,wikiVerdict);
    return wikiVerdict;
@@ -952,7 +999,7 @@ async function wikidataCheck(category,answer){
  const ids=classIds[category];
  if(!ids)return {status:"review",reason:"uncertain"};
 
- const label=String(answer).trim().replace(/\\/g,"\\\\").replace(/"/g,'\\"');
+ const label=clean.replace(/\\/g,"\\\\").replace(/"/g,'\\"');
  const values=ids.map(id=>`{ ?item wdt:P31/wdt:P279* wd:${id} }`).join(" UNION ");
  const query=`
 PREFIX wd: <http://www.wikidata.org/entity/>
@@ -990,6 +1037,34 @@ function voteCounts(round,pid,cat){
   yes:otherVotes.filter(([,v])=>v===true).length,
   no:otherVotes.filter(([,v])=>v===false).length
  };
+}
+
+function missingVotesForRound(round){
+ const players=roomData.players||{};
+ const playerIds=Object.keys(players);
+ const cats=round?.categories||configuredCategories();
+ const subs=round?.submissions||{};
+ const missing=[];
+
+ playerIds.forEach(pid=>{
+  const answers=subs[pid]||{};
+  cats.forEach(cat=>{
+   const a=answers[cat];
+   if(!a?.text||a.status!=="review")return;
+   const votes=round?.votes?.[pid]?.[cat]||{};
+   const votersNeeded=playerIds.filter(id=>id!==pid);
+   const missingVoters=votersNeeded.filter(voterId=>votes[voterId]!==true&&votes[voterId]!==false);
+   if(missingVoters.length>0){
+    missing.push({
+     player:players[pid]?.name||"Gracz",
+     cat,
+     answer:a.text,
+     missingCount:missingVoters.length
+    });
+   }
+  });
+ });
+ return missing;
 }
 
 function accepted(round,pid,cat,a){
@@ -1261,11 +1336,22 @@ async function activateMultiplier(){
  renderIntermission();
 }
 
-async function beginIntermission(){
+async function beginIntermission(force=false){
+ if(!isOwner())return;
+ const r=currentRound();
+ const missing=r?missingVotesForRound(r):[];
+ if(missing.length>0&&!force){
+  const banner=$("reviewVerifyBanner");
+  banner.classList.remove("hidden");
+  banner.innerHTML=`<strong>Brakuje głosów (${missing.length}):</strong> ${missing.map(m=>`${esc(m.player)} – ${esc(m.cat)} („${esc(m.answer)}”)`).join(", ")}. Uzupełnij głosowanie lub użyj przycisku wymuszenia poniżej.`;
+  $("forceNextBtn").classList.remove("hidden");
+  return;
+ }
+
  const roomRef=ref(db,`rooms/${roomId}`);
  const now=Date.now();
  await runTransaction(roomRef,current=>{
-  if(!current||current.status!=="review")return;
+  if(!current||current.status!=="review"||current.owner!==uid)return;
   const nextNo=Number(current.currentRound)+1;
   const max=Math.min(15,Math.max(2,Number(current.settings?.rounds||10)));
   if(nextNo>=max)return {...current,status:"finished",intermission:null};
@@ -1273,19 +1359,66 @@ async function beginIntermission(){
  });
 }
 
+async function resetCurrentRound(){
+ if(!isOwner()||!roomId)return;
+ const roundNo=Number(roomData.currentRound);
+ if(roundNo<0)return;
+ const prevRound=roomData.rounds?.[roundNo];
+ const exclude=new Set([prevRound?.letter].filter(Boolean));
+ const roomRef=ref(db,`rooms/${roomId}`);
+ const now=Date.now();
+ const seconds=Number(roomData.settings?.seconds||90);
+
+ await runTransaction(roomRef,current=>{
+  if(!current||current.owner!==uid)return;
+  const cats=configuredCategories(current.settings);
+  if(!cats.length)return;
+  let pool=Array.isArray(current.letterPool)?current.letterPool.filter(l=>!exclude.has(l)):[];
+  if(!pool.length)pool=buildLetterPool(exclude);
+  const nextLetter=pool.shift()||letters.find(l=>!exclude.has(l))||"B";
+  recordUsedLetters([nextLetter]);
+  const freshRound={
+   letter:nextLetter,
+   categories:cats,
+   startedAt:now,
+   endsAt:now+seconds*1000,
+   firstSubmittedAt:null,
+   earlyEndsAt:null,
+   submissions:{},
+   submitted:{},
+   drafts:{},
+   votes:{},
+   resetAt:now
+  };
+  return {
+   ...current,
+   status:"playing",
+   closingAt:null,
+   closingBy:null,
+   intermission:null,
+   letterPool:pool,
+   rounds:{...(current.rounds||{}),[roundNo]:freshRound}
+  };
+ });
+ $("answerFields").dataset.round="";
+ submitted=false;
+}
+
 function renderGame(){
  show("game");
  const r=currentRound();
  if(!r)return;
  const cats=r.categories||configuredCategories();
+ const roundKey=`${roomData.currentRound}_${r.startedAt||0}`;
 
  $("roundBadge").textContent=`RUNDA ${roomData.currentRound+1}/${roomData.settings.rounds}`;
  $("letter").textContent=r.letter;
+ $("resetRoundBtn").classList.toggle("hidden",!isOwner());
 
  const mine=r.submissions?.[uid]||r.drafts?.[uid]||{};
  submitted=!!r.submitted?.[uid];
 
- if($("answerFields").dataset.round!==String(roomData.currentRound)){
+ if($("answerFields").dataset.round!==roundKey){
   $("answerFields").innerHTML=cats.map(cat=>`
   <div class="field">
    <label>${esc(cat)}</label>
@@ -1293,7 +1426,7 @@ function renderGame(){
     ${submitted?"disabled":""} value="${esc(mine[cat]?.text||"")}"
     placeholder="Na literę ${esc(r.letter)}">
   </div>`).join("");
-  $("answerFields").dataset.round=String(roomData.currentRound);
+  $("answerFields").dataset.round=roundKey;
  }
 
  $("answerFields").querySelectorAll("input").forEach(input=>{
@@ -1325,6 +1458,10 @@ async function validateSubmission(data,letter,cats){
   const answer=data[cat]?.text||"";
   if(!answer){
    data[cat]={text:"",status:"review",reason:"empty"};
+   return;
+  }
+  if(isInvalidSingleLetterOrGarbage(answer)){
+   data[cat]={text:answer,status:"invalid",reason:"short"};
    return;
   }
   if(!norm(answer).startsWith(norm(letter))){
@@ -1492,7 +1629,24 @@ function renderReview(){
  if(!r)return;
  const cats=r.categories||configuredCategories();
  const subs=r.submissions||{};
+ const owner=isOwner();
+ const missing=missingVotesForRound(r);
+
  $("reviewTitle").textContent=`Runda ${roomData.currentRound+1} · litera ${r.letter}`;
+ $("reviewResetRoundBtn").classList.toggle("hidden",!owner);
+ $("nextBtn").classList.toggle("hidden",!owner);
+ $("nextWaitInfo").classList.toggle("hidden",owner);
+
+ const banner=$("reviewVerifyBanner");
+ if(owner&&missing.length>0){
+  banner.classList.remove("hidden");
+  banner.innerHTML=`<strong>Weryfikacja głosów (${missing.length} brakujących):</strong> ${missing.map(m=>`${esc(m.player)} – ${esc(m.cat)} („${esc(m.answer)}”)`).join(", ")}.`;
+  $("forceNextBtn").classList.remove("hidden");
+ }else{
+  banner.classList.add("hidden");
+  $("forceNextBtn").classList.add("hidden");
+ }
+
  const eligible=playerList().length-1;
  const threshold=Math.floor(eligible/2)+1;
 
@@ -1509,7 +1663,7 @@ function renderReview(){
     const rejected=counts.no>=threshold;
     const label=!answer.text?"Brak":
      status==="valid"?"Potwierdzona":
-     status==="invalid"?(answer.reason==="village"?"Odrzucona (wieś)":"Niepoprawna"):
+     status==="invalid"?(answer.reason==="village"?"Odrzucona (wieś)":answer.reason==="short"?"Odrzucona (za krótkie)":"Niepoprawna"):
      approved?"Zatwierdzona głosami":
      rejected?"Odrzucona głosami":`Do oceny · 👍 ${counts.yes} / 👎 ${counts.no}`;
     const cls=status==="valid"||approved?"good":status==="invalid"||rejected?"bad":"pending";
@@ -1570,9 +1724,10 @@ async function startRound(){
   const seconds=Number(current.settings?.seconds||90);
   const cats=configuredCategories(current.settings);
   if(!cats.length)return;
-  const pool=Array.isArray(current.letterPool)?[...current.letterPool]:[];
-  if(!pool.length)return;
+  let pool=Array.isArray(current.letterPool)?[...current.letterPool]:[];
+  if(!pool.length)pool=buildLetterPool();
   const letter=pool.shift();
+  recordUsedLetters([letter]);
   const round={letter,categories:cats,startedAt:now,endsAt:now+seconds*1000,
    firstSubmittedAt:null,earlyEndsAt:null,submissions:{},submitted:{},drafts:{},votes:{}};
   return {...current,currentRound:nextNo,status:"playing",letterPool:pool,intermission:null,
@@ -1598,7 +1753,10 @@ $("startBtn").onclick=async()=>{
  await startRound();
 };
 
-$("nextBtn").onclick=beginIntermission;
+$("resetRoundBtn").onclick=resetCurrentRound;
+$("reviewResetRoundBtn").onclick=resetCurrentRound;
+$("nextBtn").onclick=()=>beginIntermission(false);
+$("forceNextBtn").onclick=()=>beginIntermission(true);
 $("multiplierBtn").onclick=activateMultiplier;
 
 $("newGameBtn").onclick=async()=>{
@@ -1608,7 +1766,7 @@ $("newGameBtn").onclick=async()=>{
  }
  stopConfetti();
  await update(ref(db,`rooms/${roomId}`),{
-  status:"lobby",currentRound:-1,rounds:{},letterPool:shuffleLetters(),
+  status:"lobby",currentRound:-1,rounds:{},letterPool:buildLetterPool(),
   closingAt:null,closingBy:null,multipliersUsed:{},roundMultipliers:{},intermission:null
  });
 };
@@ -1745,7 +1903,7 @@ async function enterRoom(id,name,create){
   await set(roomRef,{
    status:"lobby",owner:uid,currentRound:-1,
    settings:{rounds:10,seconds:90,categories:[...defaultCategories],disabledCategories:[]},
-   letterPool:shuffleLetters(),
+   letterPool:buildLetterPool(),
    players:{[uid]:player},
    rounds:{}
   });
